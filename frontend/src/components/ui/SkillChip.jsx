@@ -1,17 +1,21 @@
-/** Chip de habilidade em modo leitura ou seleção interativa. */
+import { X } from 'lucide-react'
+
+/** Chip de habilidade em modo leitura, removível ou seleção interativa. */
 export function SkillChip({
   label,
   interactive = false,
   selected = false,
   matched = false,
   onToggle,
+  onRemove,
   className = '',
 }) {
   if (!interactive) {
     return (
       <span
         className={[
-          'inline-flex items-center rounded-full px-3.5 py-1.5 text-xs font-medium leading-[1.4]',
+          'inline-flex items-center gap-1.5 rounded-full py-1.5 text-xs font-medium leading-[1.4]',
+          onRemove ? 'pl-3.5 pr-2' : 'px-3.5',
           matched
             ? 'bg-success-bg text-success'
             : 'border border-ink/10 bg-canvas-subtle text-ink',
@@ -20,7 +24,17 @@ export function SkillChip({
           .filter(Boolean)
           .join(' ')}
       >
-        {label}
+        <span>{label}</span>
+        {onRemove && (
+          <button
+            type="button"
+            onClick={onRemove}
+            aria-label={`Remover ${label}`}
+            className="flex h-4 w-4 cursor-pointer items-center justify-center rounded-full text-ink-muted transition-[color,scale] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-110 hover:text-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink motion-reduce:transition-none"
+          >
+            <X className="h-3 w-3" strokeWidth={2} aria-hidden="true" />
+          </button>
+        )}
       </span>
     )
   }

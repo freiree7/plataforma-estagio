@@ -1,5 +1,6 @@
 import mysql from 'mysql2/promise'
 import dotenv from 'dotenv'
+import { HABILIDADES_SEED } from './habilidades-seed.js'
 
 dotenv.config()
 
@@ -35,11 +36,68 @@ async function garantirColunasPerfil(connection) {
   }
 }
 
+async function normalizarCategoriasAntigas(connection) {
+  await connection.execute(
+    `UPDATE habilidades SET categoria = 'Frameworks e Bibliotecas' WHERE categoria = 'Frameworks'`,
+  )
+  await connection.execute(
+    `UPDATE habilidades SET categoria = 'Dados e Design' WHERE nome = 'Figma' AND categoria = 'Ferramentas'`,
+  )
+  await connection.execute(
+    `UPDATE habilidades SET categoria = 'Ferramentas e Cloud' WHERE categoria = 'Ferramentas'`,
+  )
+}
+
+async function garantirHabilidadesBase(connection) {
+  if (!HABILIDADES_SEED.length) return
+  const placeholders = HABILIDADES_SEED.map(() => '(?, ?)').join(', ')
+  const values = HABILIDADES_SEED.flatMap((item) => [item.nome, item.categoria])
+  await connection.execute(
+    `INSERT IGNORE INTO habilidades (nome, categoria) VALUES ${placeholders}`,
+    values,
+  )
+}
+
+async function garantirTabelasProjetos(connection) {
+  await connection.execute(`
+    CREATE TABLE IF NOT EXISTS projetos (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      usuario_id INT NOT NULL,
+      titulo VARCHAR(120) NOT NULL,
+      descricao TEXT,
+      tecnologias VARCHAR(300),
+      link_repo VARCHAR(255),
+      link_demo VARCHAR(255),
+      criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      CONSTRAINT fk_projeto_usuario
+        FOREIGN KEY (usuario_id)
+        REFERENCES usuarios(id)
+        ON DELETE CASCADE
+    )
+  `)
+
+  await connection.execute(`
+    CREATE TABLE IF NOT EXISTS projeto_imagens (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      projeto_id INT NOT NULL,
+      imagem_url VARCHAR(500) NOT NULL,
+      ordem INT NOT NULL DEFAULT 0,
+      CONSTRAINT fk_projeto_imagem_projeto
+        FOREIGN KEY (projeto_id)
+        REFERENCES projetos(id)
+        ON DELETE CASCADE
+    )
+  `)
+}
+
 async function testarConexao() {
   let connection
   try {
     connection = await pool.getConnection()
     await garantirColunasPerfil(connection)
+    await normalizarCategoriasAntigas(connection)
+    await garantirHabilidadesBase(connection)
+    await garantirTabelasProjetos(connection)
     console.log('MySQL conectado com sucesso')
   } catch (error) {
     console.error('Erro ao conectar no MySQL:', error.message)

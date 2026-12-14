@@ -159,8 +159,40 @@
   animation: form-error-shake 360ms var(--ease-out-ui);
 }
 
+@keyframes skill-chip-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes skill-group-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.skill-chip-in {
+  animation: skill-chip-in 380ms var(--ease-out-ui) 50ms both;
+}
+
+.skill-group-in {
+  animation: skill-group-in 420ms var(--ease-out-ui) 50ms both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .page-enter,
+  .skill-chip-in,
+  .skill-group-in,
   .auth-swap-next,
   .auth-swap-prev,
   .auth-fields-next,

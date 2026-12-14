@@ -5,6 +5,8 @@ USE railway;
 -- ========================
 SET FOREIGN_KEY_CHECKS = 0;
 
+DROP TABLE IF EXISTS projeto_imagens;
+DROP TABLE IF EXISTS projetos;
 DROP TABLE IF EXISTS candidaturas;
 DROP TABLE IF EXISTS vaga_habilidades;
 DROP TABLE IF EXISTS usuario_habilidades;
@@ -152,19 +154,110 @@ CREATE TABLE candidaturas (
     ON DELETE CASCADE
 );
 
+-- ========================
+-- PORTFÓLIO DE PROJETOS (ALUNOS)
+-- ========================
+CREATE TABLE projetos (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  usuario_id INT NOT NULL,
+  titulo VARCHAR(120) NOT NULL,
+  descricao TEXT,
+  tecnologias VARCHAR(300),
+  link_repo VARCHAR(255),
+  link_demo VARCHAR(255),
+  criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+  CONSTRAINT fk_projeto_usuario
+    FOREIGN KEY (usuario_id)
+    REFERENCES usuarios(id)
+    ON DELETE CASCADE
+);
+
+CREATE TABLE projeto_imagens (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  projeto_id INT NOT NULL,
+  imagem_url VARCHAR(500) NOT NULL,
+  ordem INT NOT NULL DEFAULT 0,
+
+  CONSTRAINT fk_projeto_imagem_projeto
+    FOREIGN KEY (projeto_id)
+    REFERENCES projetos(id)
+    ON DELETE CASCADE
+);
+
 INSERT INTO habilidades (nome, categoria) VALUES
 ('JavaScript', 'Linguagens'),
+('TypeScript', 'Linguagens'),
 ('Python', 'Linguagens'),
 ('Java', 'Linguagens'),
-('TypeScript', 'Linguagens'),
+('C#', 'Linguagens'),
+('C++', 'Linguagens'),
+('C', 'Linguagens'),
+('PHP', 'Linguagens'),
+('Go', 'Linguagens'),
+('Rust', 'Linguagens'),
+('Kotlin', 'Linguagens'),
+('Swift', 'Linguagens'),
+('Ruby', 'Linguagens'),
 ('SQL', 'Linguagens'),
-('React', 'Frameworks'),
-('Node.js', 'Frameworks'),
-('Express', 'Frameworks'),
-('Vue.js', 'Frameworks'),
-('Git', 'Ferramentas'),
-('Docker', 'Ferramentas'),
-('Figma', 'Ferramentas'),
-('Trabalho em equipe', 'Soft Skills'),
+('HTML', 'Linguagens'),
+('CSS', 'Linguagens'),
+('Dart', 'Linguagens'),
+('R', 'Linguagens'),
+('React', 'Frameworks e Bibliotecas'),
+('Next.js', 'Frameworks e Bibliotecas'),
+('Node.js', 'Frameworks e Bibliotecas'),
+('Express', 'Frameworks e Bibliotecas'),
+('Vue.js', 'Frameworks e Bibliotecas'),
+('Angular', 'Frameworks e Bibliotecas'),
+('Tailwind CSS', 'Frameworks e Bibliotecas'),
+('React Native', 'Frameworks e Bibliotecas'),
+('Flutter', 'Frameworks e Bibliotecas'),
+('Spring Boot', 'Frameworks e Bibliotecas'),
+('Django', 'Frameworks e Bibliotecas'),
+('FastAPI', 'Frameworks e Bibliotecas'),
+('Laravel', 'Frameworks e Bibliotecas'),
+('.NET', 'Frameworks e Bibliotecas'),
+('NestJS', 'Frameworks e Bibliotecas'),
+('Bootstrap', 'Frameworks e Bibliotecas'),
+('GraphQL', 'Frameworks e Bibliotecas'),
+('MySQL', 'Bancos de Dados'),
+('PostgreSQL', 'Bancos de Dados'),
+('MongoDB', 'Bancos de Dados'),
+('SQLite', 'Bancos de Dados'),
+('Redis', 'Bancos de Dados'),
+('Firebase', 'Bancos de Dados'),
+('Supabase', 'Bancos de Dados'),
+('Oracle', 'Bancos de Dados'),
+('SQL Server', 'Bancos de Dados'),
+('Git', 'Ferramentas e Cloud'),
+('GitHub', 'Ferramentas e Cloud'),
+('Docker', 'Ferramentas e Cloud'),
+('Linux', 'Ferramentas e Cloud'),
+('AWS', 'Ferramentas e Cloud'),
+('Azure', 'Ferramentas e Cloud'),
+('Google Cloud', 'Ferramentas e Cloud'),
+('CI/CD', 'Ferramentas e Cloud'),
+('Kubernetes', 'Ferramentas e Cloud'),
+('Postman', 'Ferramentas e Cloud'),
+('Jira', 'Ferramentas e Cloud'),
+('Jest', 'Ferramentas e Cloud'),
+('Cypress', 'Ferramentas e Cloud'),
+('Figma', 'Dados e Design'),
+('UI/UX Design', 'Dados e Design'),
+('Power BI', 'Dados e Design'),
+('Excel', 'Dados e Design'),
+('Tableau', 'Dados e Design'),
+('Pandas', 'Dados e Design'),
+('Machine Learning', 'Dados e Design'),
+('Análise de Dados', 'Dados e Design'),
 ('Comunicação', 'Soft Skills'),
-('Proatividade', 'Soft Skills');
+('Trabalho em equipe', 'Soft Skills'),
+('Proatividade', 'Soft Skills'),
+('Resolução de problemas', 'Soft Skills'),
+('Organização', 'Soft Skills'),
+('Pensamento crítico', 'Soft Skills'),
+('Adaptabilidade', 'Soft Skills'),
+('Liderança', 'Soft Skills'),
+('Gestão de tempo', 'Soft Skills'),
+('Inglês', 'Soft Skills');

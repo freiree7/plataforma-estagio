@@ -6,7 +6,7 @@ const FOCUSABLE =
   'a[href],button:not([disabled]),textarea:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])'
 
 /** Diálogo modal acessível: Escape fecha, foco preso, rolagem da página travada, entrada e saída animadas. */
-export function Modal({ open, onClose, title, description, children }) {
+export function Modal({ open, onClose, title, description, panelClassName = '', children }) {
   const [mounted, setMounted] = useState(open)
   const [visible, setVisible] = useState(false)
   const panelRef = useRef(null)
@@ -91,10 +91,13 @@ export function Modal({ open, onClose, title, description, children }) {
         aria-modal="true"
         aria-label={title}
         className={[
-          'relative w-full max-w-[520px] rounded-2xl bg-surface p-6 shadow-card-elevated sm:p-8',
+          'relative max-h-[90vh] w-full max-w-[520px] overflow-y-auto rounded-2xl bg-surface p-6 shadow-card-elevated sm:p-8',
           'transition-[opacity,scale] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
           visible ? 'scale-100 opacity-100' : 'scale-[0.97] opacity-0',
-        ].join(' ')}
+          panelClassName,
+        ]
+          .filter(Boolean)
+          .join(' ')}
       >
         <button
           type="button"
