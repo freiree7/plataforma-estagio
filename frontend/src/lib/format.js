@@ -38,3 +38,39 @@ export function formatPrazo(data) {
   const sameYear = Number(ano) === new Date().getFullYear()
   return sameYear ? `${dia}/${mes}` : `${dia}/${mes}/${ano}`
 }
+
+/** Formata telefone brasileiro para (00) 0000-0000 ou (00) 00000-0000. */
+export function formatTelefone(raw = '') {
+  const digits = String(raw).replace(/\D/g, '').slice(0, 11)
+  if (!digits) return ''
+  if (digits.length <= 2) return `(${digits}`
+  if (digits.length <= 6) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`
+  if (digits.length <= 10) {
+    return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`
+  }
+  return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`
+}
+
+/** Normaliza URL externa adicionando https:// quando ausente. Retorna null se inválida. */
+export function normalizeExternalUrl(raw = '') {
+  const trimmed = String(raw).trim()
+  if (!trimmed) return ''
+  const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
+  try {
+    const parsed = new URL(candidate)
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null
+    if (!parsed.hostname.includes('.')) return null
+    return parsed.href
+  } catch {
+    return null
+  }
+}
+
+/** Remove protocolo e www. para exibir links externos com mais leveza. */
+export function formatLinkLabel(url = '') {
+  return String(url)
+    .trim()
+    .replace(/^https?:\/\//i, '')
+    .replace(/^www\./i, '')
+    .replace(/\/+$/, '')
+}

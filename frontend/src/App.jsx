@@ -3,6 +3,7 @@ import { AuthProvider, useAuth } from './contexts/AuthContext'
 import { ProtectedRoute } from './routes/ProtectedRoute'
 import { AuthPage } from './pages/AuthPage'
 import { HomeAlunoPage } from './pages/HomeAlunoPage'
+import { PerfilAlunoPage } from './pages/PerfilAlunoPage'
 import { PageSkeleton } from './components/ui/PageSkeleton'
 
 function PlaceholderPage({ title }) {
@@ -83,7 +84,7 @@ export default function App() {
             path="/perfil/aluno"
             element={
               <ProtectedRoute role="aluno">
-                <PlaceholderPage title="Perfil do aluno" />
+                <PerfilAlunoPage />
               </ProtectedRoute>
             }
           />
