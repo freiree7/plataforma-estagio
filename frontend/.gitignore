@@ -1,0 +1,24 @@
+# dependências
+node_modules/
+
+# variáveis de ambiente
+.env
+.env.*
+!.env.example
+
+# build e cache do Vite / React
+dist/
+dist-ssr/
+.vite/
+coverage/
+*.local
+
+# documentação e markdown
+*.md
+!README.md
+
+# logs e sistema
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

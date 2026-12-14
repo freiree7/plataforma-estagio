@@ -3,7 +3,24 @@ node_modules/
 
 # variáveis de ambiente (NUNCA subir)
 .env
+.env.*
+!.env.example
 
+# documentação interna, arquivos markdown e configurações de agentes/IA
+docs/
+*.md
+!README.md
+AGENTS.md
+.taste-skill/
+.gemini/
+
+# build e cache (React / Vite)
+dist/
+dist-ssr/
+build/
+.vite/
+coverage/
+*.local
 
 # logs
 logs/
@@ -11,27 +28,24 @@ logs/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+pnpm-debug.log*
 
 # arquivos do sistema
 .DS_Store
 Thumbs.db
 
-#anotacoes
+# anotações
 instrucoes.txt
 JWT.txt
 
 # IDE / editor
 .vscode/
 .cursor/
+.idea/
 
-# possiveis features
+# possíveis features
 database/new_mysql.sql
 
-
-# build (talvez use no futuro)
-dist/
-build/
-
-# cache (talvez use no futuro)
+# cache temporário
 .tmp/
 .cache/

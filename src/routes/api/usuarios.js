@@ -9,6 +9,7 @@ const router = Router()
 router.post('/cadastro', usuarioController.create)
 router.post('/login', usuarioController.login)
 router.post('/logout', usuarioController.logout)
+router.get('/me', auth(), usuarioController.me)
 
 router.get('/perfil', auth('aluno'), PerfilController.getPerfil)
 router.patch('/perfil', auth('aluno'), PerfilController.updatePerfil)

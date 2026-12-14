@@ -2,6 +2,18 @@ import pool from '../../database/mysql.js'
 
 class UsuariosRepository {
 
+    async findById(id) {
+        const sql = `
+            SELECT u.id, u.nome, u.email, u.tipo, a.ra, e.cnpj, e.nome_fantasia
+            FROM usuarios u
+            LEFT JOIN alunos a ON a.usuario_id = u.id
+            LEFT JOIN empresas e ON e.usuario_id = u.id
+            WHERE u.id = ?
+        `
+        const [rows] = await pool.execute(sql, [id])
+        return rows[0] || null
+    }
+
     async findByEmail(email) {
         const sql = `
             SELECT u.id, u.nome, u.email, u.senha, u.tipo, a.ra, e.cnpj

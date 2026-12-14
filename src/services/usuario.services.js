@@ -104,6 +104,14 @@ class UsuariosService {
 
         return { token, tipo: usuarioLogin.tipo }
     }
+
+    async buscarPorId(id) {
+        const usuario = await UsuariosRepository.findById(id)
+        if (!usuario) {
+            throw { status: 404, mensagem: 'Usuário não encontrado' }
+        }
+        return usuario
+    }
 }
 
 export default new UsuariosService()

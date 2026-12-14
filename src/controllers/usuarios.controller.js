@@ -46,6 +46,17 @@ class UsuariosController {
         return res.status(200).json({ mensagem: 'Logout realizado com sucesso' })
     }
 
+    async me(req, res) {
+        try {
+            const usuario = await UsuariosService.buscarPorId(req.usuario.id)
+            return res.status(200).json(usuario)
+        } catch (error) {
+            const status = error.status || 500
+            const mensagem = error.mensagem || 'Erro no servidor'
+            return res.status(status).json({ erro: mensagem })
+        }
+    }
+
 
 }
 
