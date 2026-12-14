@@ -10,7 +10,6 @@ DROP TABLE IF EXISTS vaga_habilidades;
 DROP TABLE IF EXISTS usuario_habilidades;
 DROP TABLE IF EXISTS vagas;
 DROP TABLE IF EXISTS empresas;
-DROP TABLE IF EXISTS alunos;
 DROP TABLE IF EXISTS perfis;
 DROP TABLE IF EXISTS habilidades;
 DROP TABLE IF EXISTS usuarios;
@@ -27,19 +26,6 @@ CREATE TABLE usuarios (
   senha VARCHAR(255) NOT NULL,
   tipo ENUM('aluno', 'empresa') NOT NULL,
   criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
--- ========================
--- ALUNOS (RA)
--- ========================
-CREATE TABLE alunos (
-  usuario_id INT PRIMARY KEY,
-  ra VARCHAR(50) NOT NULL UNIQUE,
-
-  CONSTRAINT fk_aluno_usuario
-    FOREIGN KEY (usuario_id)
-    REFERENCES usuarios(id)
-    ON DELETE CASCADE
 );
 
 -- ========================
@@ -63,6 +49,9 @@ CREATE TABLE perfis (
   usuario_id INT UNIQUE,
   foto_url VARCHAR(500),
   bio TEXT,
+  instituicao VARCHAR(150),
+  curso VARCHAR(150),
+  semestre VARCHAR(50),
   linkedin VARCHAR(255),
   github VARCHAR(255),
   telefone VARCHAR(20),

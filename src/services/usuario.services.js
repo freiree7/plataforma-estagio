@@ -4,26 +4,15 @@ import UsuariosRepository from '../repositories/usuarios.repository.js'
 
 class UsuariosService {
 
-    async cadastrar({ nome, email, senha, tipo, ra, cnpj }) {
+    async cadastrar({ nome, email, senha, tipo, cnpj }) {
 
-        // validações basicas (se o campo foi preenchido)
         const tiposValidos = ['aluno', 'empresa']
         if (!nome || !email || !senha || !tipo || !tiposValidos.includes(tipo)) {
             throw { status: 400, mensagem: 'Campos obrigatórios não preenchidos' }
         }
 
-        // limpa os dados com os caracteres especiais
-        const raLimpo = typeof ra === 'string' ? ra.trim().replace(/\D/g, '') : ''
+        const emailLimpo = String(email).trim().toLowerCase()
         const cnpjLimpo = typeof cnpj === 'string' ? cnpj.replace(/\D/g, '') : ''
-
-        // valida o formato do RA e CNPJ
-        if (tipo === 'aluno' && !raLimpo) {
-            throw { status: 400, mensagem: 'RA é obrigatório para aluno' }
-        }
-
-        if (tipo === 'aluno' && raLimpo.length !== 10) {
-            throw { status: 400, mensagem: 'RA inválido — deve conter 10 dígitos' }
-        }
 
         if (tipo === 'empresa' && !cnpjLimpo) {
             throw { status: 400, mensagem: 'CNPJ é obrigatório para empresa' }
@@ -33,17 +22,9 @@ class UsuariosService {
             throw { status: 400, mensagem: 'CNPJ inválido — deve conter 14 dígitos' }
         }
 
-        // verificações se esta duplicado (email, RA, CNPJ)
-        const emailExistente = await UsuariosRepository.findByEmail(email)
+        const emailExistente = await UsuariosRepository.findByEmail(emailLimpo)
         if (emailExistente) {
             throw { status: 400, mensagem: 'Email já cadastrado' }
-        }
-
-        if (tipo === 'aluno') {
-            const raExistente = await UsuariosRepository.findByRA(raLimpo)
-            if (raExistente) {
-                throw { status: 400, mensagem: 'RA já cadastrado' }
-            }
         }
 
         if (tipo === 'empresa') {
@@ -53,34 +34,29 @@ class UsuariosService {
             }
         }
 
-        // criptografia e criação
         const senhaCrypt = await bcrypt.hash(senha.trim(), 10)
 
         await UsuariosRepository.create({
-            nome,
-            email,
+            nome: String(nome).trim(),
+            email: emailLimpo,
             senha: senhaCrypt,
             tipo,
-            ra: tipo === 'aluno' ? raLimpo : null,
             cnpj: tipo === 'empresa' ? cnpjLimpo : null
         })
     }
 
     async login({ identificador, senha }) {
 
-        // validações basicas (se o campo foi preenchido)
         if (!identificador || !senha) {
             throw { status: 400, mensagem: 'Campos obrigatórios não preenchidos' }
         }
 
-        // busca o usuário pelo identificador
         const candidatos = await UsuariosRepository.findByIdentifier(identificador)
 
         if (!candidatos || candidatos.length === 0) {
             throw { status: 401, mensagem: 'Usuário não encontrado' }
         }
 
-        // verifica a senha
         let usuarioLogin = null
         for (const candidato of candidatos) {
             const senhaValida = await bcrypt.compare(senha.trim(), candidato.senha)
@@ -91,16 +67,14 @@ class UsuariosService {
         }
 
         if (!usuarioLogin) {
-            throw { status: 401, mensagem: 'Email/CNPJ/RA ou Senha inválida' }
+            throw { status: 401, mensagem: 'E-mail, CNPJ ou senha inválidos' }
         }
 
-        // gera o token JWT
         const token = jwt.sign(
             { id: usuarioLogin.id, tipo: usuarioLogin.tipo },
             process.env.JWT_SECRET,
             { expiresIn: '8h' }
         )
-        
 
         return { token, tipo: usuarioLogin.tipo }
     }

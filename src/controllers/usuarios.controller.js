@@ -4,9 +4,9 @@ class UsuariosController {
 
     async create(req, res) {
         try {
-            const { nome, email, senha, tipo, ra, cnpj } = req.body
+            const { nome, email, senha, tipo, cnpj } = req.body
 
-            await UsuariosService.cadastrar({ nome, email, senha, tipo, ra, cnpj })
+            await UsuariosService.cadastrar({ nome, email, senha, tipo, cnpj })
 
             return res.status(201).json({ mensagem: 'Usuário criado com sucesso' })
 

@@ -8,7 +8,7 @@ import { api } from '../../services/api'
 import { useAuth } from '../../contexts/AuthContext'
 
 export function LoginForm({ justRegistered, onSwitchToRegister }) {
-  const { refreshUser } = useAuth()
+  const { refreshUser, runWithTransition } = useAuth()
   const navigate = useNavigate()
 
   const [identificador, setIdentificador] = useState('')
@@ -20,7 +20,7 @@ export function LoginForm({ justRegistered, onSwitchToRegister }) {
 
   function validateField(name, value) {
     if (name === 'identificador') {
-      if (!value.trim()) return 'Informe seu e-mail, CNPJ ou RA.'
+      if (!value.trim()) return 'Informe seu e-mail ou CNPJ.'
       return ''
     }
     if (name === 'senha') {
@@ -53,10 +53,11 @@ export function LoginForm({ justRegistered, onSwitchToRegister }) {
         senha,
       })
 
-      await refreshUser()
-
       const destino = data?.tipo === 'empresa' ? '/home/empresa' : '/home/aluno'
-      navigate(destino, { replace: true })
+      await runWithTransition('Carregando...', async () => {
+        await refreshUser()
+        navigate(destino, { replace: true })
+      })
     } catch (err) {
       setSubmitError(err.message || 'Não foi possível entrar. Verifique seus dados.')
       setShakeKey((k) => k + 1)
@@ -72,7 +73,7 @@ export function LoginForm({ justRegistered, onSwitchToRegister }) {
           Entrar na sua conta
         </h2>
         <p className="mt-2 text-[15px] font-normal leading-[1.5] text-ink-muted">
-          Use seu e-mail, RA ou CNPJ para continuar.
+          Use seu e-mail ou CNPJ para continuar.
         </p>
       </header>
 
@@ -102,7 +103,7 @@ export function LoginForm({ justRegistered, onSwitchToRegister }) {
           id="login-identificador"
           name="identificador"
           type="text"
-          label="E-mail, CNPJ ou RA"
+          label="E-mail ou CNPJ"
           placeholder="Insira suas credenciais"
           autoComplete="username"
           value={identificador}

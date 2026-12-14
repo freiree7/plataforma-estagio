@@ -33,8 +33,10 @@ class CandidaturasRepository {
                 c.*,
                 u.nome,
                 u.email,
-                a.ra,
                 p.bio,
+                p.instituicao,
+                p.curso,
+                p.semestre,
                 p.github,
                 p.linkedin,
                 p.telefone,
@@ -45,7 +47,6 @@ class CandidaturasRepository {
                 ) AS habilidades_candidato_ids
             FROM candidaturas c
             JOIN usuarios u ON u.id = c.usuario_id
-            LEFT JOIN alunos a ON a.usuario_id = c.usuario_id
             LEFT JOIN perfis p ON p.usuario_id = c.usuario_id
             WHERE c.vaga_id = ?
             ORDER BY c.criado_em DESC

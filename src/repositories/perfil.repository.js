@@ -9,14 +9,15 @@ class PerfilRepository {
                 u.nome,
                 u.email,
                 u.tipo,
-                a.ra,
                 p.foto_url,
                 p.bio,
+                p.instituicao,
+                p.curso,
+                p.semestre,
                 p.linkedin,
                 p.github,
                 p.telefone
             FROM usuarios u
-            LEFT JOIN alunos a ON a.usuario_id = u.id
             LEFT JOIN perfis p ON p.usuario_id = u.id
             WHERE u.id = ?
         `
@@ -24,29 +25,31 @@ class PerfilRepository {
         return rows[0] || null
     }
 
-    async updatePerfil(usuarioId, { nome, email, ra, bio, linkedin, github, telefone }, connection) {
+    async updatePerfil(
+        usuarioId,
+        { nome, email, bio, instituicao, curso, semestre, linkedin, github, telefone },
+        connection
+    ) {
         const conn = connection || pool
-    
+
         await conn.execute(
             'UPDATE usuarios SET nome = ?, email = ? WHERE id = ?',
             [nome, email, usuarioId]
         )
-    
-        await conn.execute(
-            'UPDATE alunos SET ra = ? WHERE usuario_id = ?',
-            [ra, usuarioId]
-        )
-    
+
         // INSERT se não existir, UPDATE se já existir
         await conn.execute(
-            `INSERT INTO perfis (usuario_id, bio, linkedin, github, telefone)
-             VALUES (?, ?, ?, ?, ?)
+            `INSERT INTO perfis (usuario_id, bio, instituicao, curso, semestre, linkedin, github, telefone)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
              ON DUPLICATE KEY UPDATE
                  bio = VALUES(bio),
+                 instituicao = VALUES(instituicao),
+                 curso = VALUES(curso),
+                 semestre = VALUES(semestre),
                  linkedin = VALUES(linkedin),
                  github = VALUES(github),
                  telefone = VALUES(telefone)`,
-            [usuarioId, bio, linkedin, github, telefone]
+            [usuarioId, bio, instituicao, curso, semestre, linkedin, github, telefone]
         )
     }
     async findHabilidadesByUsuario(usuarioId) {

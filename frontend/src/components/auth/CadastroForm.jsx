@@ -20,10 +20,6 @@ function formatCnpj(raw) {
     .replace(/(\d{4})(\d)/, '$1-$2')
 }
 
-function formatRa(raw) {
-  return raw.replace(/\D/g, '').slice(0, 10)
-}
-
 export function CadastroForm({ onRegistered, onSwitchToLogin }) {
   const [tipo, setTipo] = useState('aluno')
   const [hasSwitchedTipo, setHasSwitchedTipo] = useState(false)
@@ -40,14 +36,12 @@ export function CadastroForm({ onRegistered, onSwitchToLogin }) {
 
   function validateField(field, value, currentTipo = tipo) {
     if (field === 'documento') {
+      if (currentTipo !== 'empresa') return ''
       const digits = value.replace(/\D/g, '')
       if (!digits) {
-        return currentTipo === 'empresa' ? 'Informe o CNPJ da empresa.' : 'Informe o seu RA.'
+        return 'Informe o CNPJ da empresa.'
       }
-      if (currentTipo === 'aluno' && digits.length !== 10) {
-        return 'O RA deve conter exatamente 10 dígitos.'
-      }
-      if (currentTipo === 'empresa' && digits.length !== 14) {
+      if (digits.length !== 14) {
         return 'O CNPJ deve conter exatamente 14 dígitos.'
       }
       return ''
@@ -98,7 +92,7 @@ export function CadastroForm({ onRegistered, onSwitchToLogin }) {
 
   function handleDocumentoChange(e) {
     const raw = e.target.value
-    setDocumento(isEmpresa ? formatCnpj(raw) : formatRa(raw))
+    setDocumento(formatCnpj(raw))
     if (fieldErrors.documento) {
       setFieldErrors((prev) => ({ ...prev, documento: '' }))
     }
@@ -129,8 +123,7 @@ export function CadastroForm({ onRegistered, onSwitchToLogin }) {
         email: email.trim(),
         senha,
         tipo,
-        ra: tipo === 'aluno' ? digits : null,
-        cnpj: tipo === 'empresa' ? digits : null,
+        cnpj: isEmpresa ? digits : null,
       })
 
       onRegistered()
@@ -185,25 +178,27 @@ export function CadastroForm({ onRegistered, onSwitchToLogin }) {
               : '',
           ].join(' ')}
         >
-          <InputField
-            id="cadastro-documento"
-            name="documento"
-            type="text"
-            inputMode="numeric"
-            label={isEmpresa ? 'CNPJ' : 'RA'}
-            placeholder={isEmpresa ? '00.000.000/0001-00' : '0000000000'}
-            helperText={isEmpresa ? '14 dígitos numéricos' : '10 dígitos numéricos'}
-            value={documento}
-            onChange={handleDocumentoChange}
-            onBlur={(e) =>
-              setFieldErrors((prev) => ({
-                ...prev,
-                documento: validateField('documento', e.target.value),
-              }))
-            }
-            error={fieldErrors.documento}
-            required
-          />
+          {isEmpresa && (
+            <InputField
+              id="cadastro-documento"
+              name="documento"
+              type="text"
+              inputMode="numeric"
+              label="CNPJ"
+              placeholder="00.000.000/0001-00"
+              helperText="14 dígitos numéricos"
+              value={documento}
+              onChange={handleDocumentoChange}
+              onBlur={(e) =>
+                setFieldErrors((prev) => ({
+                  ...prev,
+                  documento: validateField('documento', e.target.value),
+                }))
+              }
+              error={fieldErrors.documento}
+              required
+            />
+          )}
 
           <InputField
             id="cadastro-nome"

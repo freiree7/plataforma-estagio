@@ -2,6 +2,8 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from './contexts/AuthContext'
 import { ProtectedRoute } from './routes/ProtectedRoute'
 import { AuthPage } from './pages/AuthPage'
+import { HomeAlunoPage } from './pages/HomeAlunoPage'
+import { PageSkeleton } from './components/ui/PageSkeleton'
 
 function PlaceholderPage({ title }) {
   const { user } = useAuth()
@@ -30,7 +32,7 @@ function PlaceholderPage({ title }) {
 
 function RootRedirect() {
   const { user, loading } = useAuth()
-  if (loading) return null
+  if (loading) return <PageSkeleton />
   if (!user) return <Navigate to="/login" replace />
   return <Navigate to={user.tipo === 'empresa' ? '/home/empresa' : '/home/aluno'} replace />
 }
@@ -49,7 +51,7 @@ export default function App() {
             path="/home/aluno"
             element={
               <ProtectedRoute role="aluno">
-                <PlaceholderPage title="Vagas de estágio" />
+                <HomeAlunoPage />
               </ProtectedRoute>
             }
           />

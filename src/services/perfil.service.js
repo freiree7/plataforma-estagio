@@ -3,6 +3,10 @@ import PerfilRepository from '../repositories/perfil.repository.js'
 import HabilidadesRepository from '../repositories/habilidades.repository.js'
 import UsuariosRepository from '../repositories/usuarios.repository.js'
 
+function sanitizeOptionalText(value) {
+    return typeof value === 'string' && value.trim() ? value.trim() : null
+}
+
 class PerfilService {
 
     async getPerfil(usuarioId) {
@@ -14,64 +18,43 @@ class PerfilService {
     }
 
     async updatePerfil(usuarioId, dados) {
-        console.log('dados recebidos no service:', dados)
-
-        // Busca os dados atuais do banco
         const perfilAtual = await PerfilRepository.findPerfilCompleto(usuarioId)
         if (!perfilAtual) {
             throw { status: 404, mensagem: 'Perfil não encontrado' }
         }
-    
-        // Usa o valor enviado ou mantém o que já está no banco
-        const nome     = (typeof dados.nome === 'string' ? dados.nome.trim() : '') || perfilAtual.nome
-        const email    = (typeof dados.email === 'string' ? dados.email.trim().toLowerCase() : '') || perfilAtual.email
-        const ra       = (typeof dados.ra === 'string' ? dados.ra.trim().replace(/\D/g, '') : '') || perfilAtual.ra
-        const bio      = typeof dados.bio === 'string' ? dados.bio.trim() : null
-        const linkedin = typeof dados.linkedin === 'string' ? dados.linkedin.trim() : null
-        const github   = typeof dados.github === 'string' ? dados.github.trim() : null
-        const telefone = typeof dados.telefone === 'string' ? dados.telefone.trim() : null
-    
-        // Valida email duplicado só se mudou
+
+        const nome        = (typeof dados.nome === 'string' ? dados.nome.trim() : '') || perfilAtual.nome
+        const email       = (typeof dados.email === 'string' ? dados.email.trim().toLowerCase() : '') || perfilAtual.email
+        const bio         = sanitizeOptionalText(dados.bio)
+        const instituicao = sanitizeOptionalText(dados.instituicao)
+        const curso       = sanitizeOptionalText(dados.curso)
+        const semestre    = sanitizeOptionalText(dados.semestre)
+        const linkedin    = sanitizeOptionalText(dados.linkedin)
+        const github      = sanitizeOptionalText(dados.github)
+        const telefone    = sanitizeOptionalText(dados.telefone)
+
         if (email !== perfilAtual.email) {
             const emailExistente = await UsuariosRepository.findByEmail(email)
             if (emailExistente && emailExistente.id !== usuarioId) {
                 throw { status: 400, mensagem: 'Email já cadastrado' }
             }
         }
-    
-        // Valida RA duplicado só se mudou
-        if (ra !== perfilAtual.ra) {
-            if (ra.length !== 10) {
-                throw { status: 400, mensagem: 'RA inválido — deve conter 10 dígitos' }
-            }
-            const raExistente = await UsuariosRepository.findByRA(ra)
-            if (raExistente && raExistente.usuario_id !== usuarioId) {
-                throw { status: 400, mensagem: 'RA já cadastrado' }
-            }
-        }
-    
+
         const connection = await pool.getConnection()
-            try {
-                await connection.beginTransaction()
-                console.log('transaction iniciada')
-                
-                await PerfilRepository.updatePerfil(
-                    usuarioId,
-                    { nome, email, ra, bio, linkedin, github, telefone },
-                    connection
-                )
-                console.log('updatePerfil ok')
-                
-                await connection.commit()
-                console.log('commit ok')
-                
-            } catch (error) {
-                console.error('ERRO NO SERVICE TRANSACTION:', error.message)
-                await connection.rollback()
-                throw error
-            } finally {
-                connection.release()
-            }
+        try {
+            await connection.beginTransaction()
+            await PerfilRepository.updatePerfil(
+                usuarioId,
+                { nome, email, bio, instituicao, curso, semestre, linkedin, github, telefone },
+                connection
+            )
+            await connection.commit()
+        } catch (error) {
+            await connection.rollback()
+            throw error
+        } finally {
+            connection.release()
+        }
     }
 
     async getHabilidades(usuarioId) {

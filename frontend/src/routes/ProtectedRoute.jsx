@@ -1,15 +1,12 @@
 import { Navigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
+import { PageSkeleton } from '../components/ui/PageSkeleton'
 
 export function ProtectedRoute({ role, children }) {
   const { user, loading } = useAuth()
 
   if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-canvas text-sm text-ink-muted">
-        Carregando...
-      </div>
-    )
+    return <PageSkeleton />
   }
 
   if (!user) {
