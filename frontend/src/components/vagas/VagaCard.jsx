@@ -17,7 +17,7 @@ export function VagaCard({ vaga, candidaturaStatus, saved, onToggleSave, onApply
       <div>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="text-lg font-semibold leading-[1.3] tracking-[-0.015em] text-ink">
+            <h2 className="text-xl font-semibold leading-[1.3] tracking-[-0.015em] text-ink">
               <Link
                 to={`/vagas/${vaga.id}`}
                 className="transition-colors duration-250 hover:text-ink-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
@@ -29,7 +29,7 @@ export function VagaCard({ vaga, candidaturaStatus, saved, onToggleSave, onApply
             {vaga.empresa_id ? (
               <Link
                 to={`/empresas/${vaga.empresa_id}`}
-                className="group/company relative mt-1 inline-block text-sm font-medium leading-[1.4] text-ink-muted transition-colors duration-300 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                className="group/company relative mt-1 inline-block text-[15px] font-medium leading-[1.4] text-ink-muted transition-colors duration-300 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
               >
                 {empresaNome}
                 <span
@@ -38,7 +38,7 @@ export function VagaCard({ vaga, candidaturaStatus, saved, onToggleSave, onApply
                 />
               </Link>
             ) : (
-              <p className="mt-1 text-sm font-medium leading-[1.4] text-ink-muted">{empresaNome}</p>
+              <p className="mt-1 text-[15px] font-medium leading-[1.4] text-ink-muted">{empresaNome}</p>
             )}
           </div>
 
@@ -63,24 +63,24 @@ export function VagaCard({ vaga, candidaturaStatus, saved, onToggleSave, onApply
           </button>
         </div>
 
-        <div className="mt-4 space-y-1.5 text-sm leading-[1.5] text-ink-muted">
+        <div className="mt-4 space-y-2 text-[15px] leading-[1.5] text-ink-muted">
           <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
             <span className="font-medium text-ink">{modalidade}</span>
             <span aria-hidden="true" className="text-ink-subtle">·</span>
             <span className="tabular-nums">{bolsa}</span>
           </p>
 
-          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs leading-[1.5] text-ink-subtle">
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm leading-[1.5] text-ink-subtle">
             {vaga.localizacao && (
-              <span className="inline-flex items-center gap-1">
-                <MapPin className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin className="h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden="true" />
                 {vaga.localizacao}
               </span>
             )}
             {vaga.localizacao && prazo && <span aria-hidden="true">·</span>}
             {prazo && (
-              <span className="inline-flex items-center gap-1 tabular-nums">
-                <Calendar className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 tabular-nums">
+                <Calendar className="h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden="true" />
                 Inscrições até {prazo}
               </span>
             )}

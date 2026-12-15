@@ -1,8 +1,32 @@
 import { X } from 'lucide-react'
+import { SkillIcon } from './SkillIcon'
 
-/** Chip de habilidade em modo leitura, removível ou seleção interativa. */
+const SIZE_STYLES = {
+  sm: {
+    chip: 'gap-2 py-1.5 text-sm leading-[1.35]',
+    pad: 'px-3.5',
+    padRemove: 'pl-3.5 pr-2',
+    icon: 'h-4 w-4 shrink-0',
+    removeBtn: 'h-4 w-4',
+    removeIcon: 'h-3 w-3',
+  },
+  md: {
+    chip: 'gap-2.5 py-2 text-[15px] leading-[1.35]',
+    pad: 'px-4.5',
+    padRemove: 'pl-4.5 pr-2.5',
+    icon: 'h-[19px] w-[19px] shrink-0',
+    removeBtn: 'h-5 w-5',
+    removeIcon: 'h-3.5 w-3.5',
+  },
+}
+
+/** Chip de habilidade em modo leitura, removível ou seleção interativa, com ícone opcional. */
 export function SkillChip({
   label,
+  category,
+  size = 'sm',
+  showIcon = true,
+  iconTone,
   interactive = false,
   selected = false,
   matched = false,
@@ -10,12 +34,24 @@ export function SkillChip({
   onRemove,
   className = '',
 }) {
+  const styles = SIZE_STYLES[size] || SIZE_STYLES.sm
+
+  const iconNode = showIcon ? (
+    <SkillIcon
+      name={label}
+      category={category}
+      tone={selected ? 'mono' : iconTone}
+      className={styles.icon}
+    />
+  ) : null
+
   if (!interactive) {
     return (
       <span
         className={[
-          'inline-flex items-center gap-1.5 rounded-full py-1.5 text-xs font-medium leading-[1.4]',
-          onRemove ? 'pl-3.5 pr-2' : 'px-3.5',
+          'inline-flex items-center rounded-full font-medium',
+          styles.chip,
+          onRemove ? styles.padRemove : styles.pad,
           matched
             ? 'bg-success-bg text-success'
             : 'border border-ink/10 bg-canvas-subtle text-ink',
@@ -24,15 +60,19 @@ export function SkillChip({
           .filter(Boolean)
           .join(' ')}
       >
+        {iconNode}
         <span>{label}</span>
         {onRemove && (
           <button
             type="button"
             onClick={onRemove}
             aria-label={`Remover ${label}`}
-            className="flex h-4 w-4 cursor-pointer items-center justify-center rounded-full text-ink-muted transition-[color,scale] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-110 hover:text-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink motion-reduce:transition-none"
+            className={[
+              'flex cursor-pointer items-center justify-center rounded-full text-ink-muted transition-[color,scale] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-110 hover:text-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink motion-reduce:transition-none',
+              styles.removeBtn,
+            ].join(' ')}
           >
-            <X className="h-3 w-3" strokeWidth={2} aria-hidden="true" />
+            <X className={styles.removeIcon} strokeWidth={2} aria-hidden="true" />
           </button>
         )}
       </span>
@@ -45,7 +85,9 @@ export function SkillChip({
       aria-pressed={selected}
       onClick={onToggle}
       className={[
-        'inline-flex cursor-pointer items-center rounded-full border px-3.5 py-1.5 text-xs font-medium leading-[1.4]',
+        'inline-flex cursor-pointer items-center rounded-full border font-medium',
+        styles.chip,
+        styles.pad,
         'transition-[background-color,border-color,color,box-shadow,scale] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
         'active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
         selected
@@ -56,7 +98,8 @@ export function SkillChip({
         .filter(Boolean)
         .join(' ')}
     >
-      {label}
+      {iconNode}
+      <span>{label}</span>
     </button>
   )
 }

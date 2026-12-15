@@ -125,7 +125,7 @@ export function ProjectCard({ projeto, onEdit, onDelete }) {
       <div className="flex flex-1 flex-col justify-between p-6">
         <div>
           <div className="flex items-start justify-between gap-3">
-            <h3 className="text-lg font-semibold leading-[1.3] tracking-[-0.015em] text-ink">
+            <h3 className="text-xl font-semibold leading-[1.3] tracking-[-0.015em] text-ink">
               {projeto.titulo}
             </h3>
 
@@ -156,7 +156,7 @@ export function ProjectCard({ projeto, onEdit, onDelete }) {
           </div>
 
           {projeto.descricao && (
-            <p className="mt-2.5 whitespace-pre-line text-sm leading-[1.6] text-ink-muted">
+            <p className="mt-2.5 whitespace-pre-line text-[15px] leading-[1.65] text-ink-muted">
               {projeto.descricao}
             </p>
           )}
@@ -177,7 +177,7 @@ export function ProjectCard({ projeto, onEdit, onDelete }) {
                 href={repoHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group relative inline-flex items-center gap-1.5 text-sm font-medium text-ink transition-colors duration-300 hover:text-ink-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                className="group relative inline-flex items-center gap-1.5 text-[15px] font-medium text-ink transition-colors duration-300 hover:text-ink-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
               >
                 <Github className="h-4 w-4 text-ink-muted" strokeWidth={1.6} aria-hidden="true" />
                 <span>Repositório</span>
@@ -192,7 +192,7 @@ export function ProjectCard({ projeto, onEdit, onDelete }) {
                 href={demoHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group relative inline-flex items-center gap-1.5 text-sm font-medium text-ink transition-colors duration-300 hover:text-ink-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                className="group relative inline-flex items-center gap-1.5 text-[15px] font-medium text-ink transition-colors duration-300 hover:text-ink-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
               >
                 <ExternalLink className="h-4 w-4 text-ink-muted" strokeWidth={1.6} aria-hidden="true" />
                 <span>Ver projeto</span>

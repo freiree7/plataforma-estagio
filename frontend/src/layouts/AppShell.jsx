@@ -114,7 +114,7 @@ export function AppShell({ children }) {
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-ink">
       <header className="border-b border-border bg-surface">
-        <div className="mx-auto flex h-16 w-full max-w-[1100px] items-center justify-between gap-6 px-4 md:px-8">
+        <div className="mx-auto flex h-16 w-full max-w-[1260px] items-center justify-between gap-6 px-4 md:px-8">
           <div className="flex items-center gap-10">
             <Link
               to={homePath}
@@ -144,7 +144,7 @@ export function AppShell({ children }) {
 
         <nav
           aria-label="Navegação principal"
-          className="mx-auto flex w-full max-w-[1100px] items-center gap-6 overflow-x-auto px-4 pb-3 md:hidden"
+          className="mx-auto flex w-full max-w-[1260px] items-center gap-6 overflow-x-auto px-4 pb-3 md:hidden"
         >
           {items.map((item) => (
             <NavItem key={item.to} {...item} />
@@ -152,7 +152,7 @@ export function AppShell({ children }) {
         </nav>
       </header>
 
-      <main className="mx-auto w-full max-w-[1100px] flex-1 px-4 py-10 md:px-8 md:py-12">
+      <main className="mx-auto w-full max-w-[1260px] flex-1 px-4 py-10 md:px-8 md:py-12">
         {children}
       </main>
     </div>

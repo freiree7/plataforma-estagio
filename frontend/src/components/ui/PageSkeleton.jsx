@@ -9,7 +9,7 @@ export function PageSkeleton() {
       className="flex min-h-screen flex-col bg-canvas text-ink"
     >
       <header className="border-b border-border bg-surface">
-        <div className="mx-auto flex h-16 w-full max-w-[1100px] items-center justify-between gap-6 px-4 md:px-8">
+        <div className="mx-auto flex h-16 w-full max-w-[1260px] items-center justify-between gap-6 px-4 md:px-8">
           <div className="flex items-center gap-10">
             <VertexLogo theme="light" size="md" />
             <div className="hidden items-center gap-7 md:flex">
@@ -27,7 +27,7 @@ export function PageSkeleton() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1100px] flex-1 px-4 py-10 md:px-8 md:py-12">
+      <main className="mx-auto w-full max-w-[1260px] flex-1 px-4 py-10 md:px-8 md:py-12">
         <div className="max-w-2xl space-y-3">
           <div className="h-8 w-56 animate-pulse rounded-lg bg-canvas-subtle" />
           <div className="h-4 w-96 max-w-full animate-pulse rounded-md bg-canvas-subtle" />

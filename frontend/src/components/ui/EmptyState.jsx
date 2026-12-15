@@ -16,11 +16,11 @@ export function EmptyState({
           <Icon className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
         </div>
       )}
-      <h2 className="mt-4 text-lg font-semibold leading-[1.3] tracking-[-0.015em] text-ink">
+      <h2 className="mt-4 text-xl font-semibold leading-[1.3] tracking-[-0.015em] text-ink">
         {title}
       </h2>
       {description && (
-        <p className="mt-1.5 max-w-sm text-sm leading-[1.5] text-ink-muted">{description}</p>
+        <p className="mt-2 max-w-md text-[15px] leading-[1.55] text-ink-muted">{description}</p>
       )}
       {actionLabel && onAction && (
         <Button variant={actionVariant} size="md" onClick={onAction} className="mt-6">

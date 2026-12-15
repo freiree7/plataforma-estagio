@@ -96,27 +96,22 @@ function groupByCategory(skills = []) {
 function PerfilSkeleton() {
   return (
     <div aria-busy="true" aria-label="Carregando perfil" className="space-y-6">
-      <div className="flex flex-col justify-between gap-6 rounded-2xl bg-surface p-6 shadow-card sm:flex-row sm:items-center sm:p-8">
-        <div className="flex items-center gap-5">
-          <div className="h-16 w-16 shrink-0 animate-pulse rounded-full bg-canvas-subtle sm:h-20 sm:w-20" />
-          <div className="space-y-2.5">
-            <div className="h-7 w-48 animate-pulse rounded-lg bg-canvas-subtle" />
-            <div className="h-4 w-64 max-w-full animate-pulse rounded-md bg-canvas-subtle" />
+      <div className="rounded-2xl bg-surface p-6 shadow-card sm:p-8">
+        <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-start">
+          <div className="flex items-start gap-5">
+            <div className="h-16 w-16 shrink-0 animate-pulse rounded-full bg-canvas-subtle sm:h-20 sm:w-20" />
+            <div className="space-y-2.5">
+              <div className="h-7 w-48 animate-pulse rounded-lg bg-canvas-subtle" />
+              <div className="h-4 w-80 max-w-full animate-pulse rounded-md bg-canvas-subtle" />
+              <div className="h-4 w-64 max-w-full animate-pulse rounded-md bg-canvas-subtle" />
+            </div>
           </div>
+          <div className="h-11 w-36 animate-pulse rounded-[10px] bg-canvas-subtle" />
         </div>
-        <div className="h-11 w-36 animate-pulse rounded-[10px] bg-canvas-subtle" />
       </div>
 
-      <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
-        <div className="rounded-2xl bg-surface p-6 shadow-card sm:p-8 lg:col-span-7">
-          <div className="h-6 w-28 animate-pulse rounded-md bg-canvas-subtle" />
-          <div className="mt-4 space-y-2.5">
-            <div className="h-4 w-full animate-pulse rounded-md bg-canvas-subtle" />
-            <div className="h-4 w-5/6 animate-pulse rounded-md bg-canvas-subtle" />
-            <div className="h-4 w-2/3 animate-pulse rounded-md bg-canvas-subtle" />
-          </div>
-        </div>
-        <div className="rounded-2xl bg-surface p-6 shadow-card sm:p-8 lg:col-span-5">
+      <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2">
+        <div className="rounded-2xl bg-surface p-6 shadow-card sm:p-8">
           <div className="h-6 w-44 animate-pulse rounded-md bg-canvas-subtle" />
           <div className="mt-5 space-y-4">
             <div className="h-4 w-3/4 animate-pulse rounded bg-canvas-subtle" />
@@ -124,38 +119,44 @@ function PerfilSkeleton() {
             <div className="h-4 w-1/2 animate-pulse rounded bg-canvas-subtle" />
           </div>
         </div>
-      </div>
-
-      <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
-        <div className="rounded-2xl bg-surface p-6 shadow-card sm:p-8 lg:col-span-7">
-          <div className="h-6 w-32 animate-pulse rounded-md bg-canvas-subtle" />
-          <div className="mt-5 grid grid-cols-2 gap-4">
-            <div className="h-16 animate-pulse rounded-lg bg-canvas-subtle" />
-            <div className="h-16 animate-pulse rounded-lg bg-canvas-subtle" />
-          </div>
-        </div>
-        <div className="rounded-2xl bg-surface p-6 shadow-card sm:p-8 lg:col-span-5">
+        <div className="rounded-2xl bg-surface p-6 shadow-card sm:p-8">
           <div className="h-6 w-36 animate-pulse rounded-md bg-canvas-subtle" />
           <div className="mt-5 space-y-4">
             <div className="h-4 w-48 animate-pulse rounded bg-canvas-subtle" />
             <div className="h-4 w-40 animate-pulse rounded bg-canvas-subtle" />
+            <div className="h-4 w-44 animate-pulse rounded bg-canvas-subtle" />
           </div>
+        </div>
+      </div>
+
+      <div className="rounded-2xl bg-surface p-6 shadow-card sm:p-8">
+        <div className="h-6 w-32 animate-pulse rounded-md bg-canvas-subtle" />
+        <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="h-16 animate-pulse rounded-lg bg-canvas-subtle" />
+          <div className="h-16 animate-pulse rounded-lg bg-canvas-subtle" />
+          <div className="h-16 animate-pulse rounded-lg bg-canvas-subtle" />
         </div>
       </div>
     </div>
   )
 }
 
-function InfoRow({ icon: Icon, label, value, href }) {
+function InfoRow({ icon: Icon, label, value, href, size = 'default' }) {
   const safeHref = href ? normalizeExternalUrl(href) : null
+  const isLarge = size === 'lg'
 
   return (
-    <div className="flex items-start gap-3.5">
-      <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-canvas-subtle text-ink-muted">
-        <Icon className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+    <div className="flex items-start gap-4">
+      <div
+        className={[
+          'mt-0.5 flex shrink-0 items-center justify-center rounded-xl bg-canvas-subtle text-ink-muted',
+          isLarge ? 'h-12 w-12' : 'h-10 w-10',
+        ].join(' ')}
+      >
+        <Icon className={isLarge ? 'h-5 w-5' : 'h-[18px] w-[18px]'} strokeWidth={1.6} aria-hidden="true" />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-subtle">
+        <p className="text-xs font-semibold uppercase tracking-[0.06em] text-ink-subtle">
           {label}
         </p>
         {safeHref ? (
@@ -163,11 +164,14 @@ function InfoRow({ icon: Icon, label, value, href }) {
             href={safeHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="group relative mt-0.5 inline-flex max-w-full items-center gap-1.5 text-[15px] font-medium leading-[1.45] text-ink transition-colors duration-300 hover:text-ink-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            className={[
+              'group relative mt-0.5 inline-flex max-w-full items-center gap-1.5 font-medium leading-[1.45] text-ink transition-colors duration-300 hover:text-ink-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
+              isLarge ? 'text-[17px]' : 'text-base',
+            ].join(' ')}
           >
             <span className="truncate">{formatLinkLabel(value)}</span>
             <ExternalLink
-              className="h-3.5 w-3.5 shrink-0 text-ink-subtle"
+              className="h-4 w-4 shrink-0 text-ink-subtle"
               strokeWidth={1.6}
               aria-hidden="true"
             />
@@ -177,11 +181,23 @@ function InfoRow({ icon: Icon, label, value, href }) {
             />
           </a>
         ) : value ? (
-          <p className="mt-0.5 break-words text-[15px] font-medium leading-[1.45] text-ink">
+          <p
+            className={[
+              'mt-0.5 break-words font-medium leading-[1.45] text-ink',
+              isLarge ? 'text-[17px]' : 'text-base',
+            ].join(' ')}
+          >
             {value}
           </p>
         ) : (
-          <p className="mt-0.5 text-sm leading-[1.45] text-ink-subtle">Não informado</p>
+          <p
+            className={[
+              'mt-0.5 leading-[1.45] text-ink-subtle',
+              isLarge ? 'text-base' : 'text-[15px]',
+            ].join(' ')}
+          >
+            Não informado
+          </p>
         )}
       </div>
     </div>
@@ -252,14 +268,23 @@ export function PerfilAlunoPage() {
 
   const groupedUserSkills = useMemo(() => groupByCategory(userSkills), [userSkills])
 
-  const academicSummary = useMemo(() => {
-    if (!perfil) return ''
-    return [perfil.curso, perfil.instituicao, perfil.semestre].filter(Boolean).join(' · ')
-  }, [perfil])
-
   const hasAcademicData = Boolean(
     perfil?.instituicao || perfil?.curso || perfil?.semestre,
   )
+
+  const hasUnsavedChanges = useMemo(() => {
+    if (!editing || !perfil) return false
+    const baseline = profileToForm(perfil)
+    const formChanged = Object.keys(baseline).some((key) => form[key] !== baseline[key])
+    if (formChanged) return true
+
+    const initialIds = new Set(userSkills.map((item) => item.id))
+    if (initialIds.size !== selectedSkillIds.size) return true
+    for (const id of selectedSkillIds) {
+      if (!initialIds.has(id)) return true
+    }
+    return false
+  }, [editing, perfil, form, userSkills, selectedSkillIds])
 
   function enterEditMode() {
     setForm(profileToForm(perfil))
@@ -475,76 +500,52 @@ export function PerfilAlunoPage() {
               </div>
             )}
 
-            {/* Cabeçalho de identidade */}
-            <header className="flex flex-col justify-between gap-6 rounded-2xl bg-surface p-6 shadow-card sm:flex-row sm:items-center sm:p-8">
-              <div className="flex items-center gap-4 sm:gap-5">
-                <div
-                  aria-hidden="true"
-                  className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-ink font-display text-xl font-semibold tracking-tight text-white sm:h-20 sm:w-20 sm:text-2xl"
-                >
-                  {getInitials(editing ? form.nome || perfil.nome : perfil.nome)}
-                </div>
-                <div className="min-w-0">
-                  <h1 className="truncate text-[26px] font-semibold leading-[1.15] tracking-[-0.025em] text-ink sm:text-[30px]">
-                    {perfil.nome}
-                  </h1>
-                  <p className="mt-1.5 text-sm leading-[1.45] text-ink-muted">
-                    {academicSummary || 'Adicione sua formação acadêmica ao editar o perfil.'}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3 self-start sm:self-center">
-                {editing ? (
-                  <>
-                    <Button variant="secondary" onClick={cancelEdit} disabled={saving}>
-                      Cancelar
-                    </Button>
-                    <Button type="submit" form={formId} isLoading={saving}>
-                      {saving ? 'Salvando...' : 'Salvar alterações'}
-                    </Button>
-                  </>
-                ) : (
-                  <Button onClick={enterEditMode}>
-                    <Pencil className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                    Editar perfil
-                  </Button>
-                )}
-              </div>
-            </header>
-
             {editing ? (
               <form id={formId} onSubmit={handleSave} noValidate className="space-y-6">
-                {/* Linha 1 alinhada: Sobre mim + Formação acadêmica */}
-                <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
-                  <section className="flex h-full flex-col rounded-2xl bg-surface p-6 shadow-card sm:p-8 lg:col-span-7">
+                {/* Cabeçalho de identidade + Bio (edição) */}
+                <header className="rounded-2xl bg-surface p-6 shadow-card sm:p-8">
+                  <div className="flex items-center gap-4 sm:gap-5">
+                    <div
+                      aria-hidden="true"
+                      className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-ink font-display text-xl font-semibold tracking-tight text-white sm:h-20 sm:w-20 sm:text-2xl"
+                    >
+                      {getInitials(form.nome || perfil.nome)}
+                    </div>
+                    <div className="min-w-0">
+                      <h1 className="truncate text-[28px] font-semibold leading-[1.15] tracking-[-0.025em] text-ink sm:text-[34px]">
+                        {form.nome.trim() || perfil.nome}
+                      </h1>
+                      <p className="mt-1 text-[15px] leading-[1.45] text-ink-muted">
+                        Editando apresentação, formação, contato e habilidades.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-6">
                     <div className="flex items-baseline justify-between gap-3">
-                      <label
-                        htmlFor={bioId}
-                        className="font-display text-xl font-semibold leading-[1.25] tracking-[-0.02em] text-ink"
-                      >
-                        Sobre mim
+                      <label htmlFor={bioId} className="text-sm font-semibold leading-[1.4] text-ink">
+                        Apresentação (Bio)
                       </label>
                       <span className="text-xs tabular-nums leading-[1.4] text-ink-subtle">
                         {form.bio.length} / {BIO_MAX_LENGTH}
                       </span>
                     </div>
-                    <p className="mt-1.5 text-xs leading-[1.5] text-ink-muted">
-                      Resuma seus objetivos de estágio, interesses e projetos em andamento.
-                    </p>
                     <textarea
                       id={bioId}
-                      rows={6}
+                      rows={3}
                       maxLength={BIO_MAX_LENGTH}
                       value={form.bio}
                       onChange={(event) => updateField('bio', event.target.value)}
-                      placeholder="Conte sobre sua trajetória acadêmica e o que busca no estágio."
-                      className="mt-4 block w-full flex-1 resize-y rounded-[10px] border border-ink/12 bg-surface px-3.5 py-2.5 text-sm leading-[1.55] text-ink placeholder:text-ink-subtle/80 transition-[border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-ink/25 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10 motion-reduce:transition-none"
+                      placeholder="Resuma seu foco de estágio, interesses e projetos em andamento."
+                      className="mt-2 block w-full resize-y rounded-[10px] border border-ink/12 bg-surface px-3.5 py-2.5 text-sm leading-[1.55] text-ink placeholder:text-ink-subtle/80 transition-[border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-ink/25 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10 motion-reduce:transition-none"
                     />
-                  </section>
+                  </div>
+                </header>
 
-                  <section className="flex h-full flex-col rounded-2xl bg-surface p-6 shadow-card sm:p-8 lg:col-span-5">
-                    <h2 className="text-xl font-semibold leading-[1.25] tracking-[-0.02em] text-ink">
+                {/* Linha 1 (50% / 50%): Formação acadêmica + Dados e contato */}
+                <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2">
+                  <section className="flex h-full flex-col rounded-2xl bg-surface p-6 shadow-card sm:p-8">
+                    <h2 className="text-[22px] font-semibold leading-[1.25] tracking-[-0.02em] text-ink">
                       Formação acadêmica
                     </h2>
                     <div className="mt-5 space-y-3">
@@ -571,37 +572,9 @@ export function PerfilAlunoPage() {
                       />
                     </div>
                   </section>
-                </div>
 
-                {/* Linha 2 alinhada: Habilidades + Dados e contato */}
-                <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
-                  <section className="flex h-full flex-col rounded-2xl bg-surface p-6 shadow-card sm:p-8 lg:col-span-7">
-                    <div className="flex flex-wrap items-baseline justify-between gap-3">
-                      <div>
-                        <h2 className="text-xl font-semibold leading-[1.25] tracking-[-0.02em] text-ink">
-                          Habilidades
-                        </h2>
-                        <p className="mt-1.5 text-xs leading-[1.5] text-ink-muted">
-                          Busque no catálogo ou adicione qualquer tecnologia do seu stack.
-                        </p>
-                      </div>
-                      <span className="text-xs font-medium tabular-nums leading-[1.4] text-ink-muted">
-                        {skillsCountLabel}
-                      </span>
-                    </div>
-
-                    <div className="mt-6">
-                      <SkillSelector
-                        catalog={catalogList}
-                        selectedIds={selectedSkillIds}
-                        onToggle={toggleSkill}
-                        onSkillCreated={handleSkillCreated}
-                      />
-                    </div>
-                  </section>
-
-                  <section className="flex h-full flex-col rounded-2xl bg-surface p-6 shadow-card sm:p-8 lg:col-span-5">
-                    <h2 className="text-xl font-semibold leading-[1.25] tracking-[-0.02em] text-ink">
+                  <section className="flex h-full flex-col rounded-2xl bg-surface p-6 shadow-card sm:p-8">
+                    <h2 className="text-[22px] font-semibold leading-[1.25] tracking-[-0.02em] text-ink">
                       Dados e contato
                     </h2>
                     <div className="mt-5 space-y-2">
@@ -657,127 +630,125 @@ export function PerfilAlunoPage() {
                     </div>
                   </section>
                 </div>
+
+                {/* Linha 2 (largura total): Habilidades */}
+                <section className="rounded-2xl bg-surface p-6 shadow-card sm:p-8">
+                  <div className="flex flex-wrap items-baseline justify-between gap-3">
+                    <div>
+                      <h2 className="text-[22px] font-semibold leading-[1.25] tracking-[-0.02em] text-ink">
+                        Habilidades
+                      </h2>
+                      <p className="mt-1.5 text-sm leading-[1.5] text-ink-muted">
+                        Busque no catálogo ou adicione qualquer tecnologia do seu stack.
+                      </p>
+                    </div>
+                    <span className="text-sm font-medium tabular-nums leading-[1.4] text-ink-muted">
+                      {skillsCountLabel}
+                    </span>
+                  </div>
+
+                  <div className="mt-6">
+                    <SkillSelector
+                      catalog={catalogList}
+                      selectedIds={selectedSkillIds}
+                      onToggle={toggleSkill}
+                      onSkillCreated={handleSkillCreated}
+                    />
+                  </div>
+                </section>
               </form>
             ) : (
               <div className="space-y-6">
-                {/* Linha 1 alinhada: Sobre mim + Formação acadêmica */}
-                <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
-                  <section className="flex h-full flex-col rounded-2xl bg-surface p-6 shadow-card sm:p-8 lg:col-span-7">
-                    <h2 className="text-xl font-semibold leading-[1.25] tracking-[-0.02em] text-ink">
-                      Sobre mim
-                    </h2>
-                    {perfil.bio ? (
-                      <p className="mt-4 whitespace-pre-line text-[15px] leading-[1.7] text-ink-muted">
-                        {perfil.bio}
-                      </p>
-                    ) : (
-                      <p className="mt-4 text-sm leading-[1.6] text-ink-subtle">
-                        Nenhuma apresentação adicionada ainda. Conte sua trajetória e objetivos para
-                        ajudar recrutadores a conhecerem você.
-                      </p>
-                    )}
-                  </section>
+                {/* Cabeçalho de identidade + Bio (leitura) */}
+                <header className="rounded-2xl bg-surface p-6 shadow-card sm:p-8">
+                  <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-start">
+                    <div className="flex items-start gap-4 sm:gap-5">
+                      <div
+                        aria-hidden="true"
+                        className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-ink font-display text-xl font-semibold tracking-tight text-white sm:h-20 sm:w-20 sm:text-2xl"
+                      >
+                        {getInitials(perfil.nome)}
+                      </div>
+                      <div className="min-w-0 max-w-2xl">
+                        <h1 className="truncate text-[28px] font-semibold leading-[1.15] tracking-[-0.025em] text-ink sm:text-[34px]">
+                          {perfil.nome}
+                        </h1>
+                        {perfil.bio ? (
+                          <p className="mt-2.5 whitespace-pre-line text-base leading-[1.65] text-ink-muted">
+                            {perfil.bio}
+                          </p>
+                        ) : (
+                          <p className="mt-2 text-[15px] leading-[1.5] text-ink-subtle">
+                            Adicione uma breve apresentação sobre você ao editar o perfil.
+                          </p>
+                        )}
+                      </div>
+                    </div>
 
-                  <section className="flex h-full flex-col rounded-2xl bg-surface p-6 shadow-card sm:p-8 lg:col-span-5">
-                    <h2 className="text-xl font-semibold leading-[1.25] tracking-[-0.02em] text-ink">
+                    <div className="flex shrink-0 flex-wrap items-center gap-3 self-start">
+                      <Button onClick={enterEditMode}>
+                        <Pencil className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                        Editar perfil
+                      </Button>
+                    </div>
+                  </div>
+                </header>
+
+                {/* Linha 1 (50% / 50%): Formação acadêmica + Contato e links */}
+                <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2">
+                  <section className="flex h-full flex-col rounded-2xl bg-surface p-6 shadow-card sm:p-8">
+                    <h2 className="text-[22px] font-semibold leading-[1.25] tracking-[-0.02em] text-ink">
                       Formação acadêmica
                     </h2>
                     {hasAcademicData ? (
-                      <div className="mt-5 space-y-4">
+                      <div className="mt-6 flex flex-1 flex-col justify-between gap-6 py-1">
                         <InfoRow
+                          size="lg"
                           icon={Building2}
                           label="Instituição"
                           value={perfil.instituicao}
                         />
                         <InfoRow
+                          size="lg"
                           icon={GraduationCap}
                           label="Curso"
                           value={perfil.curso}
                         />
                         <InfoRow
+                          size="lg"
                           icon={Calendar}
                           label="Semestre ou previsão"
                           value={perfil.semestre}
                         />
                       </div>
                     ) : (
-                      <div className="mt-4 flex flex-1 flex-col justify-between gap-5">
-                        <div className="flex items-start gap-3.5">
-                          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-ink/10 bg-surface text-ink-muted">
-                            <GraduationCap className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
-                          </div>
-                          <p className="text-sm leading-[1.6] text-ink-muted">
-                            Adicione sua instituição, curso e semestre atual para destacar sua formação
-                            para as empresas.
-                          </p>
+                    <div className="mt-4 flex flex-1 flex-col justify-between gap-5">
+                      <div className="flex items-start gap-4">
+                        <div className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-ink/10 bg-surface text-ink-muted">
+                          <GraduationCap className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
                         </div>
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          onClick={enterEditMode}
-                          className="self-start"
-                        >
-                          Informar formação
-                        </Button>
+                        <p className="text-[15px] leading-[1.6] text-ink-muted">
+                          Adicione sua instituição, curso e semestre atual para destacar sua formação
+                          para as empresas.
+                        </p>
                       </div>
-                    )}
-                  </section>
-                </div>
-
-                {/* Linha 2 alinhada: Habilidades (2 colunas internas) + Contato e links */}
-                <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
-                  <section className="flex h-full flex-col rounded-2xl bg-surface p-6 shadow-card sm:p-8 lg:col-span-7">
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <h2 className="text-xl font-semibold leading-[1.25] tracking-[-0.02em] text-ink">
-                        Habilidades
-                      </h2>
-                      {userSkills.length > 0 && (
-                        <span className="text-xs font-medium tabular-nums leading-[1.4] text-ink-muted">
-                          {skillsCountLabel}
-                        </span>
-                      )}
+                      <Button
+                        variant="secondary"
+                        size="md"
+                        onClick={enterEditMode}
+                        className="self-start"
+                      >
+                        Informar formação
+                      </Button>
                     </div>
-
-                    {groupedUserSkills.length > 0 ? (
-                      <div className="mt-6 grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2">
-                        {groupedUserSkills.map(([category, items]) => (
-                          <div key={category}>
-                            <h3 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-subtle">
-                              {category}
-                            </h3>
-                            <div className="mt-2.5 flex flex-wrap gap-2">
-                              {items.map((skill) => (
-                                <SkillChip key={skill.id} label={skill.nome} />
-                              ))}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="mt-5 flex flex-col items-start gap-4 rounded-xl bg-canvas-subtle p-5 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="flex items-start gap-3">
-                          <Sparkles
-                            className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted"
-                            strokeWidth={1.6}
-                            aria-hidden="true"
-                          />
-                          <p className="text-sm leading-[1.5] text-ink-muted">
-                            Selecionar suas habilidades ativa o cálculo de compatibilidade nas vagas
-                            disponíveis.
-                          </p>
-                        </div>
-                        <Button variant="secondary" size="sm" onClick={enterEditMode}>
-                          Selecionar habilidades
-                        </Button>
-                      </div>
                     )}
                   </section>
 
-                  <section className="flex h-full flex-col rounded-2xl bg-surface p-6 shadow-card sm:p-8 lg:col-span-5">
-                    <h2 className="text-xl font-semibold leading-[1.25] tracking-[-0.02em] text-ink">
+                  <section className="flex h-full flex-col rounded-2xl bg-surface p-6 shadow-card sm:p-8">
+                    <h2 className="text-[22px] font-semibold leading-[1.25] tracking-[-0.02em] text-ink">
                       Contato e links
                     </h2>
-                    <div className="mt-5 space-y-4">
+                    <div className="mt-6 space-y-5">
                       <InfoRow icon={Mail} label="E-mail" value={perfil.email} />
                       <InfoRow
                         icon={Phone}
@@ -799,6 +770,66 @@ export function PerfilAlunoPage() {
                     </div>
                   </section>
                 </div>
+
+                {/* Linha 2 (largura total, fluxo proporcional sem vãos): Habilidades */}
+                <section className="rounded-2xl bg-surface p-6 shadow-card sm:p-8">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <h2 className="text-[22px] font-semibold leading-[1.25] tracking-[-0.02em] text-ink">
+                      Habilidades
+                    </h2>
+                    {userSkills.length > 0 && (
+                      <span className="text-sm font-medium tabular-nums leading-[1.4] text-ink-muted">
+                        {skillsCountLabel}
+                      </span>
+                    )}
+                  </div>
+
+                  {groupedUserSkills.length > 0 ? (
+                    <div
+                      className={[
+                        'mt-6 grid gap-x-10 gap-y-7',
+                        groupedUserSkills.length === 1
+                          ? 'grid-cols-1'
+                          : groupedUserSkills.length === 2
+                            ? 'grid-cols-1 md:grid-cols-2'
+                            : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
+                      ].join(' ')}
+                    >
+                      {groupedUserSkills.map(([category, items]) => (
+                        <div key={category} className="min-w-0">
+                          <h3 className="text-sm font-semibold uppercase tracking-[0.06em] text-ink-muted">
+                            {category}
+                          </h3>
+                          <div className="mt-3.5 flex flex-wrap gap-2.5">
+                            {items.map((skill) => (
+                              <SkillChip
+                                key={skill.id}
+                                label={skill.nome}
+                                category={category}
+                                size="md"
+                              />
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="mt-4 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+                      <div className="flex items-start gap-4">
+                        <div className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-ink/10 bg-surface text-ink-muted">
+                          <Sparkles className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
+                        </div>
+                        <p className="text-[15px] leading-[1.6] text-ink-muted">
+                          Selecionar suas habilidades ativa o cálculo de compatibilidade nas vagas
+                          disponíveis.
+                        </p>
+                      </div>
+                      <Button variant="secondary" size="md" onClick={enterEditMode}>
+                        Selecionar habilidades
+                      </Button>
+                    </div>
+                  )}
+                </section>
               </div>
             )}
           </div>
@@ -807,10 +838,10 @@ export function PerfilAlunoPage() {
           <section aria-label="Portfólio de projetos" className="space-y-5 pt-2">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div>
-                <h2 className="text-[22px] font-semibold leading-[1.2] tracking-[-0.02em] text-ink">
+                <h2 className="text-2xl font-semibold leading-[1.2] tracking-[-0.02em] text-ink">
                   Portfólio de projetos
                 </h2>
-                <p className="mt-1.5 text-sm leading-[1.5] text-ink-muted">
+                <p className="mt-1.5 text-[15px] leading-[1.5] text-ink-muted">
                   Apresente seus projetos práticos com capturas de tela e tecnologias utilizadas.
                 </p>
               </div>
@@ -841,6 +872,34 @@ export function PerfilAlunoPage() {
               />
             )}
           </section>
+
+          {/* Barra de ação flutuante acompanha até o fim do portfólio */}
+          {editing && (
+            <div className="sticky bottom-5 z-30">
+              <div className="page-enter flex flex-col gap-3 rounded-2xl border border-ink/10 bg-surface/95 px-5 py-3.5 shadow-card-elevated backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-center gap-2.5 text-[15px] font-medium text-ink-muted">
+                  <span
+                    aria-hidden="true"
+                    className={[
+                      'h-2 w-2 shrink-0 rounded-full transition-colors duration-300',
+                      hasUnsavedChanges ? 'bg-warning' : 'bg-ink-subtle/50',
+                    ].join(' ')}
+                  />
+                  <span>
+                    {hasUnsavedChanges ? 'Alterações não salvas' : 'Modo de edição ativo'}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center justify-end gap-3">
+                  <Button variant="secondary" size="md" onClick={cancelEdit} disabled={saving}>
+                    Cancelar
+                  </Button>
+                  <Button type="submit" form={formId} size="md" isLoading={saving}>
+                    {saving ? 'Salvando...' : 'Salvar alterações'}
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

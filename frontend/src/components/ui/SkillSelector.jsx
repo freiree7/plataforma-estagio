@@ -5,6 +5,7 @@ import { useDismiss } from '../../hooks/useDismiss'
 import { normalizeText } from '../../lib/format'
 import { PopoverPanel } from './PopoverPanel'
 import { SkillChip } from './SkillChip'
+import { SkillIcon } from './SkillIcon'
 
 const CATEGORIES = [
   'Linguagens',
@@ -288,7 +289,10 @@ export function SkillSelector({ catalog = [], selectedIds, onToggle, onSkillCrea
                   onClick={() => handleAddExisting(skill)}
                   className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm text-ink transition-[color,translate] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] hover:translate-x-0.5 focus-visible:outline-2 focus-visible:outline-ink motion-reduce:transition-none"
                 >
-                  <span className="font-medium">{skill.nome}</span>
+                  <span className="flex items-center gap-2.5 font-medium">
+                    <SkillIcon name={skill.nome} category={skill.categoria} />
+                    <span>{skill.nome}</span>
+                  </span>
                   <span className="shrink-0 text-xs text-ink-subtle">{skill.categoria}</span>
                 </button>
               </li>
@@ -369,9 +373,9 @@ export function SkillSelector({ catalog = [], selectedIds, onToggle, onSkillCrea
               key={skill.id}
               type="button"
               onClick={() => handleAddExisting(skill)}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-ink/12 bg-surface px-3 py-1 text-xs font-medium leading-[1.4] text-ink-muted transition-[border-color,color,box-shadow,scale] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-ink/35 hover:text-ink hover:shadow-[0_4px_10px_-4px_rgb(28_25_23/0.14)] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink motion-reduce:transition-none"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-ink/12 bg-surface px-3 py-1 text-xs font-medium leading-[1.4] text-ink-muted transition-[border-color,color,box-shadow,scale] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-ink/35 hover:text-ink hover:shadow-[0_4px_10px_-4px_rgb(28_25_23/0.14)] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink motion-reduce:transition-none"
             >
-              <Plus className="h-3 w-3" strokeWidth={2} aria-hidden="true" />
+              <SkillIcon name={skill.nome} category={skill.categoria} className="h-3.5 w-3.5 shrink-0" />
               <span>{skill.nome}</span>
             </button>
           ))}
@@ -403,6 +407,7 @@ export function SkillSelector({ catalog = [], selectedIds, onToggle, onSkillCrea
                       <SkillChip
                         key={skill.id}
                         label={skill.nome}
+                        category={skill.categoria}
                         onRemove={() => handleRemoveSkill(skill.id)}
                         className={[
                           'transition-[opacity,scale,translate] duration-240 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
