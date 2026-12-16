@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   AlertCircle,
   Calendar,
+  Check,
   CheckCircle2,
   ChevronDown,
+  Loader2,
   MapPin,
   MessageSquareText,
   SearchX,
@@ -31,6 +33,41 @@ const EMPTY_FILTER_TITLES = {
   rejeitado: 'Nenhuma candidatura rejeitada',
 }
 
+const MIN_WITHDRAW_MS = 650
+const REFRESH_SKELETON_MS = 280
+
+function CandidaturasGridSkeleton({ count = 4 }) {
+  return (
+    <div
+      aria-busy="true"
+      aria-label="Carregando suas candidaturas"
+      className="filter-skeleton-in grid grid-cols-1 gap-6 md:grid-cols-2"
+    >
+      {Array.from({ length: count }).map((_, index) => (
+        <div key={index} className="rounded-2xl bg-surface p-6 shadow-card">
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0 flex-1 space-y-2">
+              <div className="h-6 w-3/4 animate-pulse rounded-md bg-canvas-subtle" />
+              <div className="h-4 w-2/5 animate-pulse rounded-md bg-canvas-subtle" />
+            </div>
+            <div className="h-6 w-24 shrink-0 animate-pulse rounded-full bg-canvas-subtle" />
+          </div>
+
+          <div className="mt-5 space-y-2.5">
+            <div className="h-4 w-3/5 animate-pulse rounded-md bg-canvas-subtle" />
+            <div className="h-3.5 w-44 animate-pulse rounded-md bg-canvas-subtle" />
+          </div>
+
+          <div className="mt-6 flex items-center justify-between gap-3">
+            <div className="h-10 w-24 animate-pulse rounded-[10px] bg-canvas-subtle" />
+            <div className="h-5 w-32 animate-pulse rounded-md bg-canvas-subtle" />
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 function CandidaturasSkeleton() {
   return (
     <div aria-busy="true" aria-label="Carregando suas candidaturas" className="mt-8">
@@ -41,28 +78,8 @@ function CandidaturasSkeleton() {
         <div className="h-10 w-28 animate-pulse rounded-full bg-canvas-subtle" />
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
-        {Array.from({ length: 4 }).map((_, index) => (
-          <div key={index} className="rounded-2xl bg-surface p-6 shadow-card">
-            <div className="flex items-start justify-between gap-4">
-              <div className="min-w-0 flex-1 space-y-2">
-                <div className="h-6 w-3/4 animate-pulse rounded-md bg-canvas-subtle" />
-                <div className="h-4 w-2/5 animate-pulse rounded-md bg-canvas-subtle" />
-              </div>
-              <div className="h-6 w-24 shrink-0 animate-pulse rounded-full bg-canvas-subtle" />
-            </div>
-
-            <div className="mt-5 space-y-2.5">
-              <div className="h-4 w-3/5 animate-pulse rounded-md bg-canvas-subtle" />
-              <div className="h-3.5 w-44 animate-pulse rounded-md bg-canvas-subtle" />
-            </div>
-
-            <div className="mt-6 flex items-center justify-between gap-3">
-              <div className="h-10 w-24 animate-pulse rounded-[10px] bg-canvas-subtle" />
-              <div className="h-5 w-32 animate-pulse rounded-md bg-canvas-subtle" />
-            </div>
-          </div>
-        ))}
+      <div className="mt-6">
+        <CandidaturasGridSkeleton count={4} />
       </div>
     </div>
   )
@@ -79,9 +96,23 @@ export function MinhasCandidaturasPage() {
 
   const [retirando, setRetirando] = useState(null)
   const [displayRetirando, setDisplayRetirando] = useState(null)
-  const [withdrawing, setWithdrawing] = useState(false)
+  const [withdrawStage, setWithdrawStage] = useState('confirm')
   const [withdrawError, setWithdrawError] = useState('')
   const [feedback, setFeedback] = useState('')
+  const [isRefreshingList, setIsRefreshingList] = useState(false)
+  const [listTransitionKey, setListTransitionKey] = useState(0)
+
+  const mountedRef = useRef(true)
+  const refreshTimerRef = useRef(null)
+  const backBtnRef = useRef(null)
+
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+      if (refreshTimerRef.current) clearTimeout(refreshTimerRef.current)
+    }
+  }, [])
 
   const loadData = useCallback(async () => {
     setLoading(true)
@@ -111,6 +142,34 @@ export function MinhasCandidaturasPage() {
     const timer = setTimeout(() => setFeedback(''), 6000)
     return () => clearTimeout(timer)
   }, [feedback])
+
+  useEffect(() => {
+    if (!retirando || withdrawStage !== 'success') return undefined
+    const frame = requestAnimationFrame(() => {
+      backBtnRef.current?.focus({ preventScroll: true })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [retirando, withdrawStage])
+
+  const triggerListRefresh = useCallback(() => {
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+    if (prefersReducedMotion) {
+      setListTransitionKey((prev) => prev + 1)
+      return
+    }
+
+    setIsRefreshingList(true)
+    if (refreshTimerRef.current) clearTimeout(refreshTimerRef.current)
+    refreshTimerRef.current = setTimeout(() => {
+      if (!mountedRef.current) return
+      setIsRefreshingList(false)
+      setListTransitionKey((prev) => prev + 1)
+      refreshTimerRef.current = null
+    }, REFRESH_SKELETON_MS)
+  }, [])
 
   const counts = useMemo(() => {
     const summary = {
@@ -143,23 +202,41 @@ export function MinhasCandidaturasPage() {
 
   function openWithdrawModal(candidatura) {
     setWithdrawError('')
+    setWithdrawStage('confirm')
     setRetirando(candidatura)
   }
 
   function closeWithdrawModal() {
-    if (withdrawing) return
+    if (withdrawStage === 'submitting') return
+    const wasSuccess = withdrawStage === 'success'
     setWithdrawError('')
     setRetirando(null)
+
+    if (wasSuccess) {
+      triggerListRefresh()
+      setFeedback('Candidatura retirada com sucesso.')
+    }
   }
 
   async function handleConfirmWithdraw() {
-    if (!retirando || withdrawing) return
+    if (!retirando || withdrawStage === 'submitting') return
     const targetId = retirando.id
-    setWithdrawing(true)
-    setWithdrawError('')
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    const delayMs = prefersReducedMotion ? 0 : MIN_WITHDRAW_MS
 
-    try {
-      await api.delete(`/api/candidaturas/${targetId}`)
+    setWithdrawError('')
+    setWithdrawStage('submitting')
+
+    const [requestResult] = await Promise.allSettled([
+      api.delete(`/api/candidaturas/${targetId}`),
+      new Promise((resolve) => setTimeout(resolve, delayMs)),
+    ])
+
+    if (!mountedRef.current) return
+
+    if (requestResult.status === 'fulfilled') {
       setCandidaturas((prev) => prev.filter((item) => item.id !== targetId))
       setExpandedMessages((prev) => {
         if (!prev.has(targetId)) return prev
@@ -167,19 +244,26 @@ export function MinhasCandidaturasPage() {
         next.delete(targetId)
         return next
       })
-      setRetirando(null)
-      setFeedback('Candidatura retirada com sucesso.')
-    } catch (err) {
-      setWithdrawError(err.message || 'Não foi possível retirar esta candidatura.')
-      if (err.status === 400 || err.status === 404 || err.status === 409) {
-        loadData()
-      }
-    } finally {
-      setWithdrawing(false)
+      setWithdrawStage('success')
+      return
+    }
+
+    const err = requestResult.reason
+    setWithdrawError(err?.message || 'Não foi possível retirar esta candidatura.')
+    setWithdrawStage('confirm')
+    if (err?.status === 400 || err?.status === 404 || err?.status === 409) {
+      loadData()
     }
   }
 
   const activeRetirando = retirando || displayRetirando
+  const skeletonCount = Math.min(Math.max(filtered.length || 2, 2), 4)
+  const withdrawModalTitle =
+    withdrawStage === 'success'
+      ? 'Candidatura retirada'
+      : withdrawStage === 'submitting'
+        ? 'Retirando candidatura'
+        : 'Retirar candidatura?'
 
   return (
     <div className="page-enter">
@@ -225,8 +309,13 @@ export function MinhasCandidaturasPage() {
             onAction={loadData}
           />
         </div>
+      ) : isRefreshingList ? (
+        <div className="mt-8 space-y-5">
+          <p className="filter-label-in text-sm text-ink-muted">Atualizando suas candidaturas...</p>
+          <CandidaturasGridSkeleton count={skeletonCount} />
+        </div>
       ) : candidaturas.length === 0 ? (
-        <div className="mt-8">
+        <div key={listTransitionKey} className="filter-results-in mt-8">
           <EmptyState
             icon={Send}
             title="Você ainda não se candidatou a nenhuma vaga"
@@ -277,7 +366,7 @@ export function MinhasCandidaturasPage() {
           </div>
 
           {filtered.length === 0 ? (
-            <div className="mt-6">
+            <div key={listTransitionKey} className="filter-results-in mt-6">
               <EmptyState
                 icon={SearchX}
                 title={EMPTY_FILTER_TITLES[filtro] || 'Nenhuma candidatura encontrada'}
@@ -287,8 +376,11 @@ export function MinhasCandidaturasPage() {
               />
             </div>
           ) : (
-            <div className="page-enter mt-6 grid grid-cols-1 items-start gap-6 md:grid-cols-2">
-              {filtered.map((item) => {
+            <div
+              key={listTransitionKey}
+              className="mt-6 grid grid-cols-1 items-start gap-6 md:grid-cols-2"
+            >
+              {filtered.map((item, index) => {
                 const empresaNome = item.nome_empresa || 'Empresa'
                 const modalidade = TIPO_LABEL[item.tipo] || item.tipo || 'Modalidade não informada'
                 const bolsa = item.bolsa?.trim() || 'A combinar'
@@ -299,7 +391,8 @@ export function MinhasCandidaturasPage() {
                 return (
                   <article
                     key={item.id}
-                    className="flex flex-col rounded-2xl bg-surface p-6 shadow-card transition-[box-shadow,translate] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:shadow-card-elevated motion-reduce:transition-none"
+                    style={{ animationDelay: `${Math.min(index, 5) * 45}ms` }}
+                    className="filter-results-in flex flex-col rounded-2xl bg-surface p-6 shadow-card transition-[box-shadow,translate] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:shadow-card-elevated motion-reduce:transition-none"
                   >
                     {/* Zona 1: Identidade da vaga + Status */}
                     <div className="flex items-start justify-between gap-4">
@@ -461,31 +554,108 @@ export function MinhasCandidaturasPage() {
       <Modal
         open={Boolean(retirando)}
         onClose={closeWithdrawModal}
-        dismissible={!withdrawing}
-        title="Retirar candidatura?"
+        hideHeader={withdrawStage !== 'confirm'}
+        dismissible={withdrawStage !== 'submitting'}
+        title={withdrawModalTitle}
         description={
-          activeRetirando
+          withdrawStage === 'confirm' && activeRetirando
             ? `Você deixará de participar do processo seletivo para ${activeRetirando.titulo} em ${activeRetirando.nome_empresa || 'esta empresa'}. Se a vaga continuar aberta, poderá se candidatar novamente depois.`
-            : ''
+            : undefined
         }
       >
-        {withdrawError && (
-          <p
-            role="alert"
-            className="mb-5 rounded-xl border border-danger/20 bg-danger-bg px-4 py-3 text-sm leading-[1.5] text-danger"
-          >
-            {withdrawError}
-          </p>
+        {activeRetirando && withdrawStage === 'confirm' && (
+          <>
+            {withdrawError && (
+              <p
+                role="alert"
+                className="mb-5 rounded-xl border border-danger/20 bg-danger-bg px-4 py-3 text-sm leading-[1.5] text-danger"
+              >
+                {withdrawError}
+              </p>
+            )}
+
+            <div className="flex flex-wrap items-center justify-end gap-3">
+              <Button variant="secondary" onClick={closeWithdrawModal}>
+                Manter candidatura
+              </Button>
+              <Button variant="danger" onClick={handleConfirmWithdraw}>
+                Retirar candidatura
+              </Button>
+            </div>
+          </>
         )}
 
-        <div className="flex flex-wrap items-center justify-end gap-3">
-          <Button variant="secondary" onClick={closeWithdrawModal} disabled={withdrawing}>
-            Manter candidatura
-          </Button>
-          <Button variant="danger" onClick={handleConfirmWithdraw} isLoading={withdrawing}>
-            Retirar candidatura
-          </Button>
-        </div>
+        {activeRetirando && withdrawStage === 'submitting' && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="apply-stage-in flex flex-col items-center py-8 text-center"
+          >
+            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-canvas-subtle text-ink">
+              <Loader2 className="h-6 w-6 animate-spin" strokeWidth={1.75} aria-hidden="true" />
+            </div>
+            <h3 className="mt-5 text-[20px] font-semibold leading-[1.25] tracking-[-0.02em] text-ink">
+              Retirando candidatura...
+            </h3>
+            <p className="mt-2 max-w-xs text-sm leading-[1.55] text-ink-muted">
+              Atualizando seu histórico em {activeRetirando.nome_empresa || 'esta empresa'}.
+            </p>
+          </div>
+        )}
+
+        {activeRetirando && withdrawStage === 'success' && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="apply-stage-in flex flex-col items-center py-4 text-center"
+          >
+            <div className="relative flex h-14 w-14 items-center justify-center">
+              <span
+                aria-hidden="true"
+                className="apply-ring-expand pointer-events-none absolute inset-0 rounded-full border border-success/35"
+              />
+              <span className="apply-check-pop flex h-14 w-14 items-center justify-center rounded-full border border-success/20 bg-success-bg text-success">
+                <Check className="h-6 w-6" strokeWidth={2.25} aria-hidden="true" />
+              </span>
+            </div>
+
+            <h3
+              style={{ animationDelay: '80ms' }}
+              className="apply-stagger-in mt-5 text-[22px] font-semibold leading-[1.25] tracking-[-0.02em] text-ink"
+            >
+              Candidatura retirada
+            </h3>
+
+            <p
+              style={{ animationDelay: '150ms' }}
+              className="apply-stagger-in mt-2 max-w-sm text-sm leading-[1.6] text-ink-muted"
+            >
+              Sua participação no processo seletivo foi cancelada. Caso mude de ideia e a vaga
+              continue aberta, você poderá se candidatar novamente.
+            </p>
+
+            <div
+              style={{ animationDelay: '220ms' }}
+              className="apply-stagger-in mt-6 w-full rounded-xl bg-canvas-subtle p-4 text-left"
+            >
+              <p className="truncate text-sm font-semibold leading-[1.35] text-ink">
+                {activeRetirando.titulo}
+              </p>
+              <p className="mt-1 truncate text-xs leading-[1.45] text-ink-muted">
+                {activeRetirando.nome_empresa || 'Empresa'}
+              </p>
+            </div>
+
+            <div
+              style={{ animationDelay: '280ms' }}
+              className="apply-stagger-in mt-6 w-full"
+            >
+              <Button ref={backBtnRef} fullWidth onClick={closeWithdrawModal}>
+                Voltar para minhas candidaturas
+              </Button>
+            </div>
+          </div>
+        )}
       </Modal>
     </div>
   )
