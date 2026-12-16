@@ -387,6 +387,9 @@ export function HomeAlunoPage() {
             options={habilidadeOptions}
             value={habilidade}
             onChange={handleHabilidadeChange}
+            searchable
+            searchPlaceholder="Buscar habilidade"
+            emptyLabel="Nenhuma habilidade encontrada"
           />
           <FilterPill
             label="Localização"
