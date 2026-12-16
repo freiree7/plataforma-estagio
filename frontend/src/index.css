@@ -52,6 +52,7 @@
     font-family: var(--font-sans);
     background-color: var(--color-canvas);
     color: var(--color-ink);
+    scrollbar-gutter: stable;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -181,6 +182,21 @@
   }
 }
 
+@keyframes route-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.route-enter {
+  animation: route-enter 620ms var(--ease-out-ui) both;
+}
+
 .skill-chip-in {
   animation: skill-chip-in 380ms var(--ease-out-ui) 50ms both;
 }
@@ -191,6 +207,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .page-enter,
+  .route-enter,
   .skill-chip-in,
   .skill-group-in,
   .auth-swap-next,

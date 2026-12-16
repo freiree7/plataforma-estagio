@@ -8,21 +8,22 @@ export function PageSkeleton() {
       aria-label="Carregando página"
       className="flex min-h-screen flex-col bg-canvas text-ink"
     >
-      <header className="border-b border-border bg-surface">
-        <div className="mx-auto flex h-16 w-full max-w-[1260px] items-center justify-between gap-6 px-4 md:px-8">
-          <div className="flex items-center gap-10">
-            <VertexLogo theme="light" size="md" />
-            <div className="hidden items-center gap-7 md:flex">
-              <div className="h-4 w-14 animate-pulse rounded-md bg-canvas-subtle" />
-              <div className="h-4 w-32 animate-pulse rounded-md bg-canvas-subtle" />
-              <div className="h-4 w-24 animate-pulse rounded-md bg-canvas-subtle" />
-              <div className="h-4 w-12 animate-pulse rounded-md bg-canvas-subtle" />
-            </div>
+      <header className="bg-ink text-white shadow-[0_8px_24px_-12px_rgb(17_17_17/0.45)]">
+        <div className="mx-auto grid h-20 w-full max-w-[1260px] grid-cols-[auto_1fr_auto] items-center gap-6 px-4 md:px-8">
+          <div className="justify-self-start">
+            <VertexLogo theme="dark" size="lg" />
           </div>
 
-          <div className="flex items-center gap-2">
-            <div className="h-9 w-9 animate-pulse rounded-full bg-canvas-subtle" />
-            <div className="h-9 w-9 animate-pulse rounded-full bg-canvas-subtle" />
+          <div className="hidden items-center gap-1.5 justify-self-center rounded-full border border-white/12 bg-white/[0.06] p-1.5 lg:flex">
+            <div className="h-9 w-24 animate-pulse rounded-full bg-white/90" />
+            <div className="h-9 w-40 animate-pulse rounded-full bg-white/10" />
+            <div className="h-9 w-32 animate-pulse rounded-full bg-white/10" />
+            <div className="h-9 w-24 animate-pulse rounded-full bg-white/10" />
+          </div>
+
+          <div className="col-start-3 flex items-center justify-end gap-3 justify-self-end">
+            <div className="h-10 w-10 animate-pulse rounded-full bg-white/10" />
+            <div className="h-10 w-32 animate-pulse rounded-full bg-white/10" />
           </div>
         </div>
       </header>

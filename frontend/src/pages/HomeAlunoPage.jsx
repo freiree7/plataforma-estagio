@@ -9,7 +9,6 @@ import {
   SearchX,
   X,
 } from 'lucide-react'
-import { AppShell } from '../layouts/AppShell'
 import { useAuth } from '../contexts/AuthContext'
 import { useDismiss } from '../hooks/useDismiss'
 import { api } from '../services/api'
@@ -310,7 +309,7 @@ export function HomeAlunoPage() {
       : `${filteredVagas.length} vagas disponíveis`
 
   return (
-    <AppShell>
+    <>
       <header className="max-w-2xl">
         <h1 className="text-[28px] font-semibold leading-[1.2] tracking-[-0.025em] text-ink sm:text-[32px]">
           Vagas de estágio
@@ -447,6 +446,6 @@ export function HomeAlunoPage() {
         onClose={() => setVagaSelecionada(null)}
         onSuccess={handleApplySuccess}
       />
-    </AppShell>
+    </>
   )
 }

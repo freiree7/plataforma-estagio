@@ -56,7 +56,13 @@ function prefersReducedMotion() {
 }
 
 /** Seletor inteligente de habilidades com busca, criação sob demanda e agrupamento automático. */
-export function SkillSelector({ catalog = [], selectedIds, onToggle, onSkillCreated }) {
+export function SkillSelector({
+  catalog = [],
+  selectedIds,
+  onToggle,
+  onSkillCreated,
+  autoFocus = false,
+}) {
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
   const [newCategory, setNewCategory] = useState('Outras')
@@ -73,6 +79,14 @@ export function SkillSelector({ catalog = [], selectedIds, onToggle, onSkillCrea
   const listId = useId()
 
   useDismiss(containerRef, open, () => setOpen(false))
+
+  useEffect(() => {
+    if (!autoFocus) return undefined
+    const frame = requestAnimationFrame(() => {
+      inputRef.current?.focus({ preventScroll: true })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [autoFocus])
 
   useEffect(() => {
     const timers = timersRef.current

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import {
   AlertCircle,
   Building2,
@@ -15,7 +15,6 @@ import {
   Plus,
   Sparkles,
 } from 'lucide-react'
-import { AppShell } from '../layouts/AppShell'
 import { useAuth } from '../contexts/AuthContext'
 import { api } from '../services/api'
 import {
@@ -218,11 +217,15 @@ export function PerfilAlunoPage() {
   const [loadError, setLoadError] = useState('')
 
   const [editing, setEditing] = useState(false)
+  const [autoFocusSkills, setAutoFocusSkills] = useState(false)
   const [form, setForm] = useState(EMPTY_FORM)
   const [selectedSkillIds, setSelectedSkillIds] = useState(() => new Set())
   const [fieldErrors, setFieldErrors] = useState({})
   const [saving, setSaving] = useState(false)
   const [feedback, setFeedback] = useState(null)
+
+  const skillsSectionRef = useRef(null)
+  const focusSkillsPendingRef = useRef(false)
 
   const [projectModalOpen, setProjectModalOpen] = useState(false)
   const [editingProjeto, setEditingProjeto] = useState(null)
@@ -286,7 +289,9 @@ export function PerfilAlunoPage() {
     return false
   }, [editing, perfil, form, userSkills, selectedSkillIds])
 
-  function enterEditMode() {
+  function startEditing(focusSkills) {
+    focusSkillsPendingRef.current = focusSkills
+    setAutoFocusSkills(focusSkills)
     setForm(profileToForm(perfil))
     setSelectedSkillIds(new Set(userSkills.map((item) => item.id)))
     setFieldErrors({})
@@ -294,7 +299,26 @@ export function PerfilAlunoPage() {
     setEditing(true)
   }
 
+  function enterEditMode() {
+    startEditing(false)
+  }
+
+  function enterEditSkills() {
+    startEditing(true)
+  }
+
+  useEffect(() => {
+    if (!editing || !focusSkillsPendingRef.current) return undefined
+    focusSkillsPendingRef.current = false
+    const frame = requestAnimationFrame(() => {
+      skillsSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [editing])
+
   function cancelEdit() {
+    focusSkillsPendingRef.current = false
+    setAutoFocusSkills(false)
     setForm(profileToForm(perfil))
     setSelectedSkillIds(new Set(userSkills.map((item) => item.id)))
     setFieldErrors({})
@@ -462,12 +486,8 @@ export function PerfilAlunoPage() {
     }
   }
 
-  const activeSkillsCount = editing ? selectedSkillIds.size : userSkills.length
-  const skillsCountLabel =
-    activeSkillsCount === 1 ? '1 selecionada' : `${activeSkillsCount} selecionadas`
-
   return (
-    <AppShell>
+    <>
       {loading ? (
         <PerfilSkeleton />
       ) : loadError ? (
@@ -632,19 +652,14 @@ export function PerfilAlunoPage() {
                 </div>
 
                 {/* Linha 2 (largura total): Habilidades */}
-                <section className="rounded-2xl bg-surface p-6 shadow-card sm:p-8">
-                  <div className="flex flex-wrap items-baseline justify-between gap-3">
-                    <div>
-                      <h2 className="text-[22px] font-semibold leading-[1.25] tracking-[-0.02em] text-ink">
-                        Habilidades
-                      </h2>
-                      <p className="mt-1.5 text-sm leading-[1.5] text-ink-muted">
-                        Busque no catálogo ou adicione qualquer tecnologia do seu stack.
-                      </p>
-                    </div>
-                    <span className="text-sm font-medium tabular-nums leading-[1.4] text-ink-muted">
-                      {skillsCountLabel}
-                    </span>
+                <section ref={skillsSectionRef} className="rounded-2xl bg-surface p-6 shadow-card sm:p-8">
+                  <div>
+                    <h2 className="text-[22px] font-semibold leading-[1.25] tracking-[-0.02em] text-ink">
+                      Habilidades
+                    </h2>
+                    <p className="mt-1.5 text-sm leading-[1.5] text-ink-muted">
+                      Busque no catálogo ou adicione qualquer tecnologia do seu stack.
+                    </p>
                   </div>
 
                   <div className="mt-6">
@@ -653,6 +668,7 @@ export function PerfilAlunoPage() {
                       selectedIds={selectedSkillIds}
                       onToggle={toggleSkill}
                       onSkillCreated={handleSkillCreated}
+                      autoFocus={autoFocusSkills}
                     />
                   </div>
                 </section>
@@ -773,16 +789,9 @@ export function PerfilAlunoPage() {
 
                 {/* Linha 2 (largura total, fluxo proporcional sem vãos): Habilidades */}
                 <section className="rounded-2xl bg-surface p-6 shadow-card sm:p-8">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h2 className="text-[22px] font-semibold leading-[1.25] tracking-[-0.02em] text-ink">
-                      Habilidades
-                    </h2>
-                    {userSkills.length > 0 && (
-                      <span className="text-sm font-medium tabular-nums leading-[1.4] text-ink-muted">
-                        {skillsCountLabel}
-                      </span>
-                    )}
-                  </div>
+                  <h2 className="text-[22px] font-semibold leading-[1.25] tracking-[-0.02em] text-ink">
+                    Habilidades
+                  </h2>
 
                   {groupedUserSkills.length > 0 ? (
                     <div
@@ -800,7 +809,7 @@ export function PerfilAlunoPage() {
                           <h3 className="text-sm font-semibold uppercase tracking-[0.06em] text-ink-muted">
                             {category}
                           </h3>
-                          <div className="mt-3.5 flex flex-wrap gap-2.5">
+                          <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
                             {items.map((skill) => (
                               <SkillChip
                                 key={skill.id}
@@ -809,6 +818,15 @@ export function PerfilAlunoPage() {
                                 size="md"
                               />
                             ))}
+                            <button
+                              type="button"
+                              onClick={enterEditSkills}
+                              aria-label={`Adicionar habilidade em ${category}`}
+                              title="Adicionar habilidade"
+                              className="flex h-[38px] w-[38px] cursor-pointer items-center justify-center rounded-full border border-dashed border-ink/25 bg-surface text-ink-muted transition-[color,border-color,box-shadow,scale] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-105 hover:border-ink hover:text-ink hover:shadow-[0_4px_12px_-4px_rgb(28_25_23/0.18)] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink motion-reduce:transition-none"
+                            >
+                              <Plus className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+                            </button>
                           </div>
                         </div>
                       ))}
@@ -940,6 +958,6 @@ export function PerfilAlunoPage() {
           </Button>
         </div>
       </Modal>
-    </AppShell>
+    </>
   )
 }
