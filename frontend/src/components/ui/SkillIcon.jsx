@@ -58,7 +58,7 @@ export function SkillIcon({
     <Fallback
       strokeWidth={1.75}
       aria-hidden="true"
-      className={`${className} text-ink-muted`}
+      className={`${className} ${tone === 'mono' ? 'text-current' : 'text-ink-muted'}`}
     />
   )
 }

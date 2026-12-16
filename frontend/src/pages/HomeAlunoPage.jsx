@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { useDismiss } from '../hooks/useDismiss'
+import { useSavedVagas } from '../hooks/useSavedVagas'
 import { api } from '../services/api'
 import { normalizeText, parseBolsa } from '../lib/format'
 import { EmptyState } from '../components/ui/EmptyState'
@@ -37,16 +38,6 @@ const SORT_OPTIONS = [
   { value: 'recentes', label: 'Mais recentes' },
   { value: 'bolsa', label: 'Maior bolsa' },
 ]
-
-function loadSavedIds(storageKey) {
-  try {
-    const raw = localStorage.getItem(storageKey)
-    const parsed = raw ? JSON.parse(raw) : []
-    return new Set(Array.isArray(parsed) ? parsed : [])
-  } catch {
-    return new Set()
-  }
-}
 
 function matchScore(vaga) {
   const total = vaga.match?.total || 0
@@ -116,14 +107,16 @@ function SortDropdown({ value, onChange }) {
   )
 }
 
-function VagaSkeletonGrid() {
+const FILTER_TRANSITION_MS = 260
+
+function VagaSkeletonGrid({ count = 4 }) {
   return (
     <div
       aria-busy="true"
       aria-label="Carregando vagas"
-      className="grid grid-cols-1 gap-6 md:grid-cols-2"
+      className="filter-skeleton-in grid grid-cols-1 gap-6 md:grid-cols-2"
     >
-      {Array.from({ length: 4 }).map((_, index) => (
+      {Array.from({ length: count }).map((_, index) => (
         <div key={index} className="rounded-2xl bg-surface p-6 shadow-card">
           <div className="flex items-start justify-between gap-4">
             <div className="w-full space-y-2.5">
@@ -149,12 +142,11 @@ function VagaSkeletonGrid() {
 
 export function HomeAlunoPage() {
   const { user } = useAuth()
-  const storageKey = `vertex:vagas-salvas:${user?.id || 'anon'}`
+  const { isSaved, toggleSave } = useSavedVagas(user?.id)
 
   const [vagas, setVagas] = useState([])
   const [candidaturasByVaga, setCandidaturasByVaga] = useState({})
   const [habilidadeOptions, setHabilidadeOptions] = useState([])
-  const [savedIds, setSavedIds] = useState(() => loadSavedIds(storageKey))
 
   const [loading, setLoading] = useState(true)
   const [erro, setErro] = useState('')
@@ -165,12 +157,30 @@ export function HomeAlunoPage() {
   const [localizacao, setLocalizacao] = useState('')
   const [bolsa, setBolsa] = useState('')
   const [ordem, setOrdem] = useState('match')
+  const [isFiltering, setIsFiltering] = useState(false)
 
   const [vagaSelecionada, setVagaSelecionada] = useState(null)
+  const filterTimerRef = useRef(null)
 
   useEffect(() => {
-    setSavedIds(loadSavedIds(storageKey))
-  }, [storageKey])
+    return () => {
+      if (filterTimerRef.current) clearTimeout(filterTimerRef.current)
+    }
+  }, [])
+
+  const triggerFilterTransition = useCallback(() => {
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (prefersReducedMotion) return
+
+    setIsFiltering(true)
+    if (filterTimerRef.current) clearTimeout(filterTimerRef.current)
+    filterTimerRef.current = setTimeout(() => {
+      setIsFiltering(false)
+      filterTimerRef.current = null
+    }, FILTER_TRANSITION_MS)
+  }, [])
 
   const loadData = useCallback(async () => {
     setLoading(true)
@@ -274,34 +284,51 @@ export function HomeAlunoPage() {
     })
   }, [vagas, busca, modalidade, habilidade, localizacao, bolsa, ordem])
 
+  function handleModalidadeChange(next) {
+    if (next === modalidade) return
+    setModalidade(next)
+    triggerFilterTransition()
+  }
+
+  function handleHabilidadeChange(next) {
+    if (next === habilidade) return
+    setHabilidade(next)
+    triggerFilterTransition()
+  }
+
+  function handleLocalizacaoChange(next) {
+    if (next === localizacao) return
+    setLocalizacao(next)
+    triggerFilterTransition()
+  }
+
+  function handleBolsaChange(next) {
+    if (next === bolsa) return
+    setBolsa(next)
+    triggerFilterTransition()
+  }
+
+  function handleOrdemChange(next) {
+    if (next === ordem) return
+    setOrdem(next)
+    triggerFilterTransition()
+  }
+
   function clearFilters() {
     setBusca('')
     setModalidade('')
     setHabilidade('')
     setLocalizacao('')
     setBolsa('')
-  }
-
-  function handleToggleSave(vagaId) {
-    setSavedIds((prev) => {
-      const next = new Set(prev)
-      if (next.has(vagaId)) {
-        next.delete(vagaId)
-      } else {
-        next.add(vagaId)
-      }
-      try {
-        localStorage.setItem(storageKey, JSON.stringify([...next]))
-      } catch {
-        // Armazenamento indisponível não impede o estado local da sessão.
-      }
-      return next
-    })
+    triggerFilterTransition()
   }
 
   function handleApplySuccess(vagaId, status) {
     setCandidaturasByVaga((prev) => ({ ...prev, [vagaId]: status }))
   }
+
+  const filterTransitionKey = `${modalidade}|${habilidade}|${localizacao}|${bolsa}|${ordem}`
+  const skeletonCount = Math.min(Math.max(filteredVagas.length || 2, 2), 4)
 
   const countLabel =
     filteredVagas.length === 1
@@ -352,35 +379,35 @@ export function HomeAlunoPage() {
             allLabel="Todas as modalidades"
             options={MODALIDADE_OPTIONS}
             value={modalidade}
-            onChange={setModalidade}
+            onChange={handleModalidadeChange}
           />
           <FilterPill
             label="Habilidade"
             allLabel="Todas as habilidades"
             options={habilidadeOptions}
             value={habilidade}
-            onChange={setHabilidade}
+            onChange={handleHabilidadeChange}
           />
           <FilterPill
             label="Localização"
             allLabel="Todas as localizações"
             options={localizacaoOptions}
             value={localizacao}
-            onChange={setLocalizacao}
+            onChange={handleLocalizacaoChange}
           />
           <FilterPill
             label="Bolsa"
             allLabel="Qualquer bolsa"
             options={BOLSA_OPTIONS}
             value={bolsa}
-            onChange={setBolsa}
+            onChange={handleBolsaChange}
           />
 
           {hasActiveFilters && (
             <button
               type="button"
               onClick={clearFilters}
-              className="group relative ml-1 inline-flex min-h-10 cursor-pointer items-center px-2 text-sm font-medium text-ink-muted transition-colors duration-300 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              className="filter-label-in group relative ml-1 inline-flex min-h-10 cursor-pointer items-center px-2 text-sm font-medium text-ink-muted transition-colors duration-300 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
               Limpar filtros
               <span
@@ -395,8 +422,13 @@ export function HomeAlunoPage() {
       <section aria-label="Lista de vagas" className="mt-8">
         {!loading && !erro && vagas.length > 0 && (
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm tabular-nums text-ink-muted">{countLabel}</p>
-            <SortDropdown value={ordem} onChange={setOrdem} />
+            <p
+              key={isFiltering ? 'filtering' : countLabel}
+              className="filter-label-in text-sm tabular-nums text-ink-muted"
+            >
+              {isFiltering ? 'Atualizando vagas...' : countLabel}
+            </p>
+            <SortDropdown value={ordem} onChange={handleOrdemChange} />
           </div>
         )}
 
@@ -416,25 +448,34 @@ export function HomeAlunoPage() {
             title="Nenhuma vaga aberta no momento"
             description="Assim que novas oportunidades forem publicadas pelas empresas, elas aparecerão aqui."
           />
+        ) : isFiltering ? (
+          <VagaSkeletonGrid count={skeletonCount} />
         ) : filteredVagas.length === 0 ? (
-          <EmptyState
-            icon={SearchX}
-            title="Nenhuma vaga encontrada"
-            description="Tente ajustar a busca ou remover alguns filtros para ver mais oportunidades."
-            actionLabel="Limpar filtros"
-            onAction={clearFilters}
-          />
+          <div key={filterTransitionKey} className="filter-results-in">
+            <EmptyState
+              icon={SearchX}
+              title="Nenhuma vaga encontrada"
+              description="Tente ajustar a busca ou remover alguns filtros para ver mais oportunidades."
+              actionLabel="Limpar filtros"
+              onAction={clearFilters}
+            />
+          </div>
         ) : (
-          <div className="page-enter grid grid-cols-1 gap-6 md:grid-cols-2">
-            {filteredVagas.map((vaga) => (
-              <VagaCard
+          <div key={filterTransitionKey} className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            {filteredVagas.map((vaga, index) => (
+              <div
                 key={vaga.id}
-                vaga={vaga}
-                candidaturaStatus={candidaturasByVaga[vaga.id]}
-                saved={savedIds.has(vaga.id)}
-                onToggleSave={handleToggleSave}
-                onApply={setVagaSelecionada}
-              />
+                style={{ animationDelay: `${Math.min(index, 5) * 45}ms` }}
+                className="filter-results-in flex flex-col [&>article]:flex-1"
+              >
+                <VagaCard
+                  vaga={vaga}
+                  candidaturaStatus={candidaturasByVaga[vaga.id]}
+                  saved={isSaved(vaga.id)}
+                  onToggleSave={toggleSave}
+                  onApply={setVagaSelecionada}
+                />
+              </div>
             ))}
           </div>
         )}

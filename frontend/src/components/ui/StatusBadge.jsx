@@ -5,15 +5,18 @@ const TONES = {
   neutral: 'bg-neutral-bg text-neutral',
 }
 
-const CANDIDATURA = {
+const STATUS_CONFIG = {
   pendente: { label: 'Em análise', tone: 'warning' },
   aprovado: { label: 'Aprovado', tone: 'success' },
   rejeitado: { label: 'Rejeitado', tone: 'danger' },
+  ativa: { label: 'Ativa', tone: 'success' },
+  encerrada: { label: 'Encerrada', tone: 'neutral' },
+  rascunho: { label: 'Rascunho', tone: 'warning' },
 }
 
-/** Status de candidatura: pendente, aprovado ou rejeitado. */
+/** Status de candidatura (pendente/aprovado/rejeitado) ou de vaga (ativa/encerrada/rascunho). */
 export function StatusBadge({ status, className = '' }) {
-  const config = CANDIDATURA[status] || CANDIDATURA.pendente
+  const config = STATUS_CONFIG[status] || STATUS_CONFIG.pendente
 
   return (
     <span

@@ -205,17 +205,164 @@
   animation: skill-group-in 420ms var(--ease-out-ui) 50ms both;
 }
 
+@keyframes apply-stage-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes apply-check-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes apply-ring-expand {
+  0% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.48);
+  }
+}
+
+@keyframes apply-stagger-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.apply-stage-in {
+  animation: apply-stage-in 500ms var(--ease-out-ui) both;
+}
+
+.apply-check-pop {
+  animation: apply-check-pop 480ms var(--ease-out-ui) both;
+}
+
+.apply-ring-expand {
+  animation: apply-ring-expand 720ms var(--ease-out-ui) 80ms both;
+}
+
+.apply-stagger-in {
+  animation: apply-stagger-in 460ms var(--ease-out-ui) both;
+}
+
+@keyframes filter-label-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 3px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes filter-results-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes filter-skeleton-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.filter-label-in {
+  animation: filter-label-in 320ms var(--ease-out-ui) both;
+}
+
+.filter-results-in {
+  animation: filter-results-in 440ms var(--ease-out-ui) both;
+}
+
+.filter-skeleton-in {
+  animation: filter-skeleton-in 180ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes badge-pop {
+  0% {
+    transform: scale(0.8);
+  }
+  60% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.toast-in {
+  animation: toast-in 420ms var(--ease-out-ui) both;
+}
+
+.badge-pop {
+  animation: badge-pop 360ms var(--ease-out-ui) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .page-enter,
   .route-enter,
   .skill-chip-in,
   .skill-group-in,
+  .apply-stage-in,
+  .apply-check-pop,
+  .apply-ring-expand,
+  .apply-stagger-in,
+  .filter-label-in,
+  .filter-results-in,
+  .filter-skeleton-in,
+  .toast-in,
+  .badge-pop,
   .auth-swap-next,
   .auth-swap-prev,
   .auth-fields-next,
   .auth-fields-prev,
   .auth-editorial-swap {
     animation: none;
+  }
+
+  .apply-ring-expand {
+    opacity: 0;
   }
 
   .animate-error-shake {

@@ -39,6 +39,15 @@ export function formatPrazo(data) {
   return sameYear ? `${dia}/${mes}` : `${dia}/${mes}/${ano}`
 }
 
+/** Data vinda do MySQL (ISO ou YYYY-MM-DD) para "15/05/2026". */
+export function formatDate(data) {
+  if (!data) return null
+  const match = String(data).match(/^(\d{4})-(\d{2})-(\d{2})/)
+  if (!match) return null
+  const [, ano, mes, dia] = match
+  return `${dia}/${mes}/${ano}`
+}
+
 /** Formata telefone brasileiro para (00) 0000-0000 ou (00) 00000-0000. */
 export function formatTelefone(raw = '') {
   const digits = String(raw).replace(/\D/g, '').slice(0, 11)
@@ -73,4 +82,26 @@ export function formatLinkLabel(url = '') {
     .replace(/^https?:\/\//i, '')
     .replace(/^www\./i, '')
     .replace(/\/+$/, '')
+}
+
+/** Formata data ISO/MySQL em tempo relativo curto em PT-BR ("agora", "há 5 min", "ontem"). */
+export function formatRelativeTime(data) {
+  if (!data) return ''
+  const date = new Date(data)
+  if (Number.isNaN(date.getTime())) return ''
+
+  const diffSeconds = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000))
+  if (diffSeconds < 60) return 'agora'
+
+  const diffMinutes = Math.floor(diffSeconds / 60)
+  if (diffMinutes < 60) return `há ${diffMinutes} min`
+
+  const diffHours = Math.floor(diffMinutes / 60)
+  if (diffHours < 24) return `há ${diffHours} h`
+
+  const diffDays = Math.floor(diffHours / 24)
+  if (diffDays === 1) return 'ontem'
+  if (diffDays < 7) return `há ${diffDays} dias`
+
+  return formatDate(data) || ''
 }

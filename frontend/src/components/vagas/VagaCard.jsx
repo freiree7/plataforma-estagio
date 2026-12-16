@@ -104,6 +104,8 @@ export function VagaCard({ vaga, candidaturaStatus, saved, onToggleSave, onApply
 
         {candidaturaStatus ? (
           <StatusBadge status={candidaturaStatus} />
+        ) : vaga.status && vaga.status !== 'ativa' ? (
+          <StatusBadge status={vaga.status} />
         ) : (
           <Button size="sm" onClick={() => onApply(vaga)}>
             Candidatar-se

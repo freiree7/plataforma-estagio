@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
+  ArrowRight,
   Bell,
   Bookmark,
   Briefcase,
   Building2,
+  Check,
   ChevronDown,
   LogOut,
   Send,
@@ -14,7 +16,10 @@ import { VertexLogo } from '../components/ui/VertexLogo'
 import { PopoverPanel } from '../components/ui/PopoverPanel'
 import { useDismiss } from '../hooks/useDismiss'
 import { useAuth } from '../contexts/AuthContext'
-import { getInitials } from '../lib/format'
+import { useNotifications } from '../contexts/NotificationsContext'
+import { formatRelativeTime, getInitials } from '../lib/format'
+import { getNotificationMeta } from '../components/notificacoes/NotificationMeta'
+import { NotificationToastStack } from '../components/notificacoes/NotificationToastStack'
 
 const NAV_ITEMS = {
   aluno: [
@@ -228,6 +233,160 @@ function AccountMenu({ user, profilePath }) {
   )
 }
 
+function NotificationsBell({ active }) {
+  const { notificacoes, naoLidas, markAsRead, markAllAsRead } = useNotifications()
+  const navigate = useNavigate()
+  const [open, setOpen] = useState(false)
+  const ref = useRef(null)
+
+  useDismiss(ref, open, () => setOpen(false))
+
+  const recent = notificacoes.slice(0, 5)
+  const badgeLabel = naoLidas > 99 ? '99+' : String(naoLidas)
+
+  function handleSelectNotification(item) {
+    if (!item.lida) markAsRead(item.id)
+    setOpen(false)
+    navigate(item.link || '/notificacoes')
+  }
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label={
+          naoLidas > 0 ? `Notificações (${naoLidas} não lidas)` : 'Notificações'
+        }
+        className={[
+          'relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border transition-[color,border-color,background-color,box-shadow,scale] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none',
+          active || open
+            ? 'border-surface bg-surface text-ink shadow-[0_6px_16px_-4px_rgb(0_0_0/0.4)]'
+            : 'border-white/15 bg-white/[0.05] text-white/75 hover:border-white/35 hover:text-white',
+        ].join(' ')}
+      >
+        <Bell className="h-[19px] w-[19px]" strokeWidth={active || open ? 2 : 1.75} aria-hidden="true" />
+        {naoLidas > 0 && (
+          <span
+            key={naoLidas}
+            aria-hidden="true"
+            className="badge-pop absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1 text-[11px] font-semibold tabular-nums leading-none text-white ring-2 ring-ink"
+          >
+            {badgeLabel}
+          </span>
+        )}
+      </button>
+
+      <PopoverPanel
+        open={open}
+        align="right"
+        role="dialog"
+        aria-label="Últimas notificações"
+        className="w-[340px] p-2 sm:w-[380px]"
+      >
+        <div className="flex items-center justify-between gap-2 px-3 pb-2 pt-2">
+          <p className="text-[15px] font-semibold leading-[1.3] text-ink">Notificações</p>
+          {naoLidas > 0 && (
+            <button
+              type="button"
+              onClick={markAllAsRead}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-1 text-xs font-medium text-ink-muted transition-colors duration-250 hover:text-ink focus-visible:outline-2 focus-visible:outline-ink"
+            >
+              <Check className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+              <span>Marcar lidas</span>
+            </button>
+          )}
+        </div>
+
+        {recent.length === 0 ? (
+          <div className="px-3 py-8 text-center">
+            <p className="text-sm font-medium text-ink">Nenhuma notificação por enquanto</p>
+            <p className="mt-1 text-xs leading-[1.5] text-ink-muted">
+              Avisos sobre suas candidaturas e vagas aparecerão aqui.
+            </p>
+          </div>
+        ) : (
+          <ul className="divide-y divide-ink/[0.06]">
+            {recent.map((item) => {
+              const meta = getNotificationMeta(item.tipo)
+              const Icon = meta.icon
+              const rel = formatRelativeTime(item.criado_em)
+
+              return (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectNotification(item)}
+                    className={[
+                      'flex w-full cursor-pointer items-start gap-3 rounded-lg px-3 py-2.5 text-left transition-colors duration-250 hover:bg-canvas-subtle focus-visible:outline-2 focus-visible:outline-ink',
+                      !item.lida ? 'bg-canvas/70' : '',
+                    ].join(' ')}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={[
+                        'mt-2 h-1.5 w-1.5 shrink-0 rounded-full',
+                        !item.lida ? 'bg-ink' : 'bg-transparent',
+                      ].join(' ')}
+                    />
+                    <span
+                      className={[
+                        'mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg',
+                        meta.iconBg,
+                        meta.iconColor,
+                      ].join(' ')}
+                    >
+                      <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span
+                        className={[
+                          'block text-[13px] leading-[1.45]',
+                          !item.lida ? 'font-medium text-ink' : 'font-normal text-ink-muted',
+                        ].join(' ')}
+                      >
+                        {item.mensagem}
+                      </span>
+                      {rel && (
+                        <span className="mt-0.5 block text-[11px] tabular-nums text-ink-subtle">
+                          {rel}
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+
+        <div className="mt-1 px-3 pb-1.5 pt-2">
+          <Link
+            to="/notificacoes"
+            onClick={() => setOpen(false)}
+            className="group inline-flex items-center gap-1.5 text-xs font-semibold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          >
+            <span className="relative">
+              Ver todas as notificações
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 -bottom-0.5 h-[1.5px] origin-left scale-x-0 bg-ink transition-[scale] duration-[600ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100 motion-reduce:transition-none"
+              />
+            </span>
+            <ArrowRight
+              className="h-3.5 w-3.5 shrink-0 transition-[translate] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 motion-reduce:transition-none"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
+          </Link>
+        </div>
+      </PopoverPanel>
+    </div>
+  )
+}
+
 export function AppShell({ children }) {
   const { user } = useAuth()
   const { pathname } = useLocation()
@@ -253,18 +412,7 @@ export function AppShell({ children }) {
           </div>
 
           <div className="col-start-3 flex items-center justify-end gap-3 justify-self-end">
-            <Link
-              to="/notificacoes"
-              aria-label="Notificações"
-              className={[
-                'relative flex h-10 w-10 items-center justify-center rounded-full border transition-[color,border-color,background-color,box-shadow,scale] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none',
-                isNotificationsActive
-                  ? 'border-surface bg-surface text-ink shadow-[0_6px_16px_-4px_rgb(0_0_0/0.4)]'
-                  : 'border-white/15 bg-white/[0.05] text-white/75 hover:border-white/35 hover:text-white',
-              ].join(' ')}
-            >
-              <Bell className="h-[19px] w-[19px]" strokeWidth={isNotificationsActive ? 2 : 1.75} aria-hidden="true" />
-            </Link>
+            <NotificationsBell active={isNotificationsActive} />
             {user && <AccountMenu user={user} profilePath={profilePath} />}
           </div>
         </div>
@@ -279,6 +427,8 @@ export function AppShell({ children }) {
           {children ?? <Outlet />}
         </div>
       </main>
+
+      <NotificationToastStack />
     </div>
   )
 }

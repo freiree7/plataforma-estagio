@@ -6,7 +6,16 @@ const FOCUSABLE =
   'a[href],button:not([disabled]),textarea:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])'
 
 /** Diálogo modal acessível: Escape fecha, foco preso, rolagem da página travada, entrada e saída animadas. */
-export function Modal({ open, onClose, title, description, panelClassName = '', children }) {
+export function Modal({
+  open,
+  onClose,
+  title,
+  description,
+  hideHeader = false,
+  dismissible = true,
+  panelClassName = '',
+  children,
+}) {
   const [mounted, setMounted] = useState(open)
   const [visible, setVisible] = useState(false)
   const panelRef = useRef(null)
@@ -50,7 +59,7 @@ export function Modal({ open, onClose, title, description, panelClassName = '', 
 
     function handleKey(event) {
       if (event.key === 'Escape') {
-        onClose()
+        if (dismissible) onClose()
         return
       }
       if (event.key !== 'Tab' || !panelRef.current) return
@@ -71,7 +80,7 @@ export function Modal({ open, onClose, title, description, panelClassName = '', 
 
     document.addEventListener('keydown', handleKey)
     return () => document.removeEventListener('keydown', handleKey)
-  }, [open, onClose])
+  }, [open, onClose, dismissible])
 
   if (!mounted) return null
 
@@ -79,7 +88,7 @@ export function Modal({ open, onClose, title, description, panelClassName = '', 
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
         aria-hidden="true"
-        onClick={onClose}
+        onClick={dismissible ? onClose : undefined}
         className={[
           'absolute inset-0 bg-ink/45 transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
           visible ? 'opacity-100' : 'opacity-0',
@@ -99,23 +108,27 @@ export function Modal({ open, onClose, title, description, panelClassName = '', 
           .filter(Boolean)
           .join(' ')}
       >
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Fechar"
-          className="absolute right-4 top-4 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-ink-muted transition-[color,scale] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-110 hover:text-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-ink"
-        >
-          <X className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />
-        </button>
-        <header className="pr-8">
-          <h2 className="text-[22px] font-semibold leading-[1.2] tracking-[-0.02em] text-ink">
-            {title}
-          </h2>
-          {description && (
-            <p className="mt-1.5 text-sm leading-[1.5] text-ink-muted">{description}</p>
-          )}
-        </header>
-        <div className="mt-6">{children}</div>
+        {dismissible && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fechar"
+            className="absolute right-4 top-4 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-ink-muted transition-[color,scale] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-110 hover:text-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-ink"
+          >
+            <X className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />
+          </button>
+        )}
+        {!hideHeader && (
+          <header className={dismissible ? 'pr-8' : ''}>
+            <h2 className="text-[22px] font-semibold leading-[1.2] tracking-[-0.02em] text-ink">
+              {title}
+            </h2>
+            {description && (
+              <p className="mt-1.5 text-sm leading-[1.5] text-ink-muted">{description}</p>
+            )}
+          </header>
+        )}
+        <div className={hideHeader ? '' : 'mt-6'}>{children}</div>
       </div>
     </div>,
     document.body,

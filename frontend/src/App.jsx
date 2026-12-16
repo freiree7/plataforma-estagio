@@ -1,11 +1,16 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from './contexts/AuthContext'
+import { NotificationsProvider } from './contexts/NotificationsContext'
 import { ProtectedRoute } from './routes/ProtectedRoute'
 import { AppShell } from './layouts/AppShell'
 import { PageSkeleton } from './components/ui/PageSkeleton'
 import { AuthPage } from './pages/AuthPage'
 import { HomeAlunoPage } from './pages/HomeAlunoPage'
+import { DetalheVagaPage } from './pages/DetalheVagaPage'
+import { MinhasCandidaturasPage } from './pages/MinhasCandidaturasPage'
+import { VagasSalvasPage } from './pages/VagasSalvasPage'
 import { PerfilAlunoPage } from './pages/PerfilAlunoPage'
+import { NotificacoesPage } from './pages/NotificacoesPage'
 
 function PlaceholderPage({ title }) {
   const { user } = useAuth()
@@ -43,7 +48,8 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <Routes>
+        <NotificationsProvider>
+          <Routes>
           <Route path="/" element={<RootRedirect />} />
           <Route path="/login" element={<AuthPage />} />
           <Route path="/cadastro" element={<AuthPage />} />
@@ -69,7 +75,7 @@ export default function App() {
               path="/vagas/:id"
               element={
                 <ProtectedRoute role="aluno">
-                  <PlaceholderPage title="Detalhe da vaga" />
+                  <DetalheVagaPage />
                 </ProtectedRoute>
               }
             />
@@ -77,7 +83,7 @@ export default function App() {
               path="/minhas-candidaturas"
               element={
                 <ProtectedRoute role="aluno">
-                  <PlaceholderPage title="Minhas candidaturas" />
+                  <MinhasCandidaturasPage />
                 </ProtectedRoute>
               }
             />
@@ -85,7 +91,7 @@ export default function App() {
               path="/vagas-salvas"
               element={
                 <ProtectedRoute role="aluno">
-                  <PlaceholderPage title="Vagas salvas" />
+                  <VagasSalvasPage />
                 </ProtectedRoute>
               }
             />
@@ -142,11 +148,12 @@ export default function App() {
 
             {/* Rotas compartilhadas */}
             <Route path="/empresas/:id" element={<PlaceholderPage title="Perfil público da empresa" />} />
-            <Route path="/notificacoes" element={<PlaceholderPage title="Notificações" />} />
+            <Route path="/notificacoes" element={<NotificacoesPage />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+          </Routes>
+        </NotificationsProvider>
       </BrowserRouter>
     </AuthProvider>
   )

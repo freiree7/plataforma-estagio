@@ -1,4 +1,4 @@
-import { X } from 'lucide-react'
+import { Check, X } from 'lucide-react'
 import { SkillIcon } from './SkillIcon'
 
 const SIZE_STYLES = {
@@ -53,7 +53,7 @@ export function SkillChip({
           styles.chip,
           onRemove ? styles.padRemove : styles.pad,
           matched
-            ? 'bg-success-bg text-success'
+            ? 'border border-success/20 bg-success-bg text-success'
             : 'border border-ink/10 bg-canvas-subtle text-ink',
           className,
         ]
@@ -62,6 +62,12 @@ export function SkillChip({
       >
         {iconNode}
         <span>{label}</span>
+        {matched && !onRemove && (
+          <>
+            <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={2.25} aria-hidden="true" />
+            <span className="sr-only"> (no seu perfil)</span>
+          </>
+        )}
         {onRemove && (
           <button
             type="button"

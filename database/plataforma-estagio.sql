@@ -5,6 +5,8 @@ USE railway;
 -- ========================
 SET FOREIGN_KEY_CHECKS = 0;
 
+DROP TABLE IF EXISTS notificacoes;
+DROP TABLE IF EXISTS vagas_salvas;
 DROP TABLE IF EXISTS projeto_imagens;
 DROP TABLE IF EXISTS projetos;
 DROP TABLE IF EXISTS candidaturas;
@@ -182,6 +184,49 @@ CREATE TABLE projeto_imagens (
   CONSTRAINT fk_projeto_imagem_projeto
     FOREIGN KEY (projeto_id)
     REFERENCES projetos(id)
+    ON DELETE CASCADE
+);
+
+-- ========================
+-- VAGAS SALVAS (ALUNOS)
+-- ========================
+CREATE TABLE vagas_salvas (
+  usuario_id INT NOT NULL,
+  vaga_id INT NOT NULL,
+  criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+  PRIMARY KEY (usuario_id, vaga_id),
+
+  CONSTRAINT fk_vaga_salva_usuario
+    FOREIGN KEY (usuario_id)
+    REFERENCES usuarios(id)
+    ON DELETE CASCADE,
+
+  CONSTRAINT fk_vaga_salva_vaga
+    FOREIGN KEY (vaga_id)
+    REFERENCES vagas(id)
+    ON DELETE CASCADE
+);
+
+-- ========================
+-- NOTIFICAÇÕES
+-- ========================
+CREATE TABLE notificacoes (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  usuario_id INT NOT NULL,
+  tipo VARCHAR(60) NOT NULL,
+  titulo VARCHAR(140) NOT NULL,
+  mensagem VARCHAR(500) NOT NULL,
+  link VARCHAR(255) NULL,
+  lida TINYINT(1) NOT NULL DEFAULT 0,
+  criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+  INDEX idx_notificacoes_usuario_data (usuario_id, criado_em DESC),
+  INDEX idx_notificacoes_usuario_lida (usuario_id, lida),
+
+  CONSTRAINT fk_notificacao_usuario
+    FOREIGN KEY (usuario_id)
+    REFERENCES usuarios(id)
     ON DELETE CASCADE
 );
 

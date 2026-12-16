@@ -65,6 +65,9 @@ class CandidaturasRepository {
                 v.titulo,
                 v.tipo,
                 v.bolsa,
+                v.empresa_id,
+                v.localizacao,
+                v.status AS vaga_status,
                 COALESCE(e.nome_fantasia, u.nome) AS nome_empresa
             FROM candidaturas c
             JOIN vagas v ON v.id = c.vaga_id
@@ -92,6 +95,14 @@ class CandidaturasRepository {
              SET c.status = ?
              WHERE c.id = ? AND c.vaga_id = ? AND v.empresa_id = ?`,
             [status, candidaturaId, vagaId, empresaId]
+        )
+        return result.affectedRows > 0
+    }
+
+    async deleteByAluno(candidaturaId, usuarioId) {
+        const [result] = await pool.execute(
+            `DELETE FROM candidaturas WHERE id = ? AND usuario_id = ? AND status = 'pendente'`,
+            [candidaturaId, usuarioId]
         )
         return result.affectedRows > 0
     }
