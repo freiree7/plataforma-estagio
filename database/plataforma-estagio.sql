@@ -1,4 +1,5 @@
-USE railway;
+CREATE DATABASE IF NOT EXISTS vertex_dev;
+USE vertex_dev;
 
 -- ========================
 -- LIMPEZA
